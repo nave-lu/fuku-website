@@ -29,7 +29,7 @@ tools/              sync-menu.mjs · dish-i18n.mjs · check-i18n.mjs
                     check-config.mjs · make-map.py · make-qr.py
                     dev-server.py
 
-.htaccess           Cache- und Sicherheits-Header für Apache/LiteSpeed
+.htaccess           Header, saubere URLs und WordPress-Regeln (Apache/LiteSpeed)
 _headers            Dasselbe für Netlify / Cloudflare Pages
 ```
 
@@ -390,11 +390,44 @@ ersatzlos löschen**, sonst verschwindet die Website aus Google.
 
 ## Veröffentlichen
 
-Alle Dateien in das Web-Wurzelverzeichnis neben WordPress legen. `.htaccess`
-sorgt für Komprimierung, sinnvolle Cache-Zeiten und lässt die WordPress-Pfade
-(`/wp-json`, `/checkout`, `/cart`, `/wp-admin` …) unangetastet.
+Die Website liegt im selben Hauptverzeichnis wie WordPress. WordPress wird
+dafür **nicht** verschoben, die neue `index.html` übernimmt nur die
+Startadresse:
 
-`index.html` muss dabei die WordPress-Startseite ersetzen. Am einfachsten
-lässt sich WordPress dazu in ein Unterverzeichnis verschieben oder die
-WordPress-Startseite auf die neue Datei umleiten – Bestellung und Zahlung
-laufen unverändert weiter, weil sie unter `/checkout/` liegen.
+| Adresse | Wer antwortet |
+| --- | --- |
+| `/`, `/bestellen`, `/reservieren`, `/kontakt` | die neuen Seiten |
+| `/checkout/`, `/cart/`, `/my-account/`, `/wp-json/`, `/wp-admin/` | WordPress |
+| `/?wc-ajax=…`, `/?wc-api=…`, `/?s=…`, POST an `/` | WordPress (Kasse, Zahlungsanbieter, Suche) |
+| alle übrigen alten Seiten (`/reservations/` …) | WordPress |
+
+### Schritte
+
+1. **Sichern:** WordPress-Backup anlegen und die bestehende `.htaccess` im
+   Hauptverzeichnis herunterladen.
+2. **`.htaccess` zusammenführen, nicht blind überschreiben.** Die Datei aus
+   diesem Projekt enthält den Standardblock `# BEGIN WordPress` bereits.
+   Stehen in der alten Datei weitere Blöcke (z. B. von Plugins oder Hostinger),
+   diese in die neue übernehmen. Fehlt der WordPress-Block, sind Kasse,
+   Store API und Admin nicht mehr erreichbar.
+3. **Hochladen:** `index.html`, `bestellen.html`, `reservieren.html`,
+   `kontakt.html`, `reservierung.php`, `.htaccess`, `assets/`, `data/` und
+   `_reservierungen/` (mit seiner `.htaccess`). `README.md`, `tools/`,
+   `.github/` und die Word-Datei gehören nicht auf den Server.
+4. **`robots.txt` des Projekts nicht hochladen** – sie sperrt Suchmaschinen aus
+   (siehe oben).
+5. **Prüfen:** `fuku.lu/` zeigt die neue Startseite, `fuku.lu/wp-admin/` und
+   `fuku.lu/my-account/` die gewohnten WordPress-Seiten. Danach eine
+   Testbestellung bis zur Bestätigungsmail durchspielen und anschliessend in
+   WooCommerce stornieren.
+
+Speichert jemand in WordPress die Permalinks neu, erneuert WordPress nur den
+Block zwischen `BEGIN WordPress` und `END WordPress`; die Regeln für die neuen
+Seiten darüber bleiben stehen.
+
+Die Weiterleitung von `/` an WordPress bei bestimmten Parametern ist wichtig:
+WooCommerce schickt während der Kasse Anfragen an `/?wc-ajax=…` und
+Zahlungsanbieter melden Zahlungen an `/?wc-api=…`. Würde dort die statische
+Startseite antworten, bliebe die Bestellung beim Bezahlen hängen.
+Werbe-Parameter wie `?fbclid=` oder `?utm_source=` zeigen weiterhin die neue
+Startseite.

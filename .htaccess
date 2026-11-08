@@ -50,17 +50,52 @@
 </IfModule>
 
 # ------------------------------------------------------------------
-# Saubere URLs: /bestellen statt /bestellen.html
+# Startseite: die neue index.html, nicht die von WordPress.
+# Unterordner wie /wp-admin/ haben keine index.html und fallen
+# deshalb weiter auf index.php zurück.
+# ------------------------------------------------------------------
+DirectoryIndex index.html index.php
+
+# ------------------------------------------------------------------
+# Neue Seiten und WordPress nebeneinander
+#
+# Diese Datei ERSETZT die .htaccess von WordPress im Hauptverzeichnis.
+# Steht dort auf dem Server noch etwas anderes (Blöcke von Plugins,
+# Weiterleitungen von Hostinger …), diese Teile beim Hochladen
+# übernehmen – nur der Block „BEGIN WordPress“ ist unten schon drin.
 # ------------------------------------------------------------------
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # WordPress-Pfade unangetastet lassen – dort laufen Checkout,
-  # Zahlungsabwicklung und die Store API.
-  RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json|checkout|cart|mein-konto|my-account) - [L]
-
+  # Saubere URLs: /bestellen statt /bestellen.html.
+  # Greift nur, wenn es die .html-Datei wirklich gibt – alle anderen
+  # Pfade (/checkout/, /my-account/, /wp-json/ …) gehen an WordPress.
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}\.html -f
-  RewriteRule ^(.*)$ $1.html [L]
+  RewriteRule ^(.+)$ $1.html [L]
+
+  # Anfragen an die Startadresse, die WordPress gelten, nicht auf der
+  # statischen index.html enden lassen. WooCommerce schickt die Kasse
+  # (?wc-ajax=…) und die Rückmeldungen der Zahlungsanbieter (?wc-api=…)
+  # an „/“; ohne diese Regel bricht die Bestellung beim Bezahlen ab.
+  RewriteCond %{REQUEST_METHOD} =POST [OR]
+  RewriteCond %{QUERY_STRING} (^|&)(wc-ajax|wc-api|rest_route|add-to-cart|p|page_id|post_type|s|preview|feed|action)= [NC]
+  RewriteRule ^$ index.php [L]
 </IfModule>
+
+# BEGIN WordPress
+# Die Anweisungen (Zeilen) zwischen „BEGIN WordPress“ und „END WordPress“
+# sind dynamisch generiert und sollten nur über WordPress-Filter
+# geändert werden. Alle Änderungen an den Anweisungen zwischen diesen
+# Markierungen werden überschrieben.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+# END WordPress
