@@ -50,18 +50,57 @@ http_response_code(404);
 echo 'Nicht gefunden';
 PHP
 
-# Statt zu versenden: jede Mail als Datei ablegen
+# Jede Mail als Datei ablegen
 cat > "$DIR/mail-mitschnitt.sh" <<'SH'
 #!/bin/sh
 cat > "$(dirname "$0")/mails/$(date +%Y%m%d-%H%M%S)-$$.eml"
 SH
 chmod +x "$DIR/mail-mitschnitt.sh"
+SENDMAIL="$DIR/mail-mitschnitt.sh"
+
+# Echter Versand an uns statt ans Restaurant:
+#   TEST_MAIL=info@nave.lu tools/testserver.sh neu
+# Reservierungen gehen dann an TEST_MAIL statt an info@fuku.lu und werden
+# über dessen Postfach verschickt (Google Workspace, smtp.gmail.com).
+# Das App-Passwort liegt im macOS-Schlüsselbund, einmalig anlegen mit:
+#   security add-generic-password -a info@nave.lu -s fuku-testserver -T /usr/bin/security -w
+# Die Bestätigung an den Gast geht an die Adresse im Formular –
+# dort also ebenfalls die eigene Adresse eintragen.
+if [[ -n "${TEST_MAIL:-}" ]]; then
+  MSMTP="$(command -v msmtp)" || { echo "msmtp fehlt: brew install msmtp" >&2; exit 1; }
+  cat > "$DIR/msmtprc" <<RC
+defaults
+auth on
+tls on
+tls_trust_file /etc/ssl/cert.pem
+logfile $DIR/msmtp.log
+
+account test
+host ${SMTP_HOST:-smtp.gmail.com}
+port 587
+from $TEST_MAIL
+user $TEST_MAIL
+passwordeval "security find-generic-password -a $TEST_MAIL -s fuku-testserver -w"
+
+account default : test
+RC
+  chmod 600 "$DIR/msmtprc"
+  cat > "$DIR/mail-senden.sh" <<SH
+#!/bin/sh
+# Mitschnitt behalten und zusätzlich wirklich verschicken
+tee "$DIR/mails/\$(date +%Y%m%d-%H%M%S)-\$\$.eml" | "$MSMTP" -C "$DIR/msmtprc" -t
+SH
+  chmod +x "$DIR/mail-senden.sh"
+  SENDMAIL="$DIR/mail-senden.sh"
+  export FUKU_TEST_EMPFAENGER="$TEST_MAIL"
+fi
 
 # Nur aufbauen, nicht starten (z. B. wenn ein anderes Programm den Server startet)
 [[ -n "${NUR_BAUEN:-}" ]] && { echo "$DIR"; exit 0; }
 
 echo "Testserver: http://localhost:$PORT  (Design: ${DESIGN:-erstes})"
 echo "E-Mails:    $DIR/mails/"
+[[ -n "${TEST_MAIL:-}" ]] && echo "Versand:    echt, Reservierungen gehen an $TEST_MAIL (Protokoll: $DIR/msmtp.log)"
 exec php -S "localhost:$PORT" -t "$DIR/site" \
-  -d sendmail_path="$DIR/mail-mitschnitt.sh" \
+  -d sendmail_path="$SENDMAIL" \
   "$DIR/router.php"

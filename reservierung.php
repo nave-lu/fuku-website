@@ -24,11 +24,17 @@ ini_set('display_errors', '0');
    Einstellungen
    ===================================================================== */
 
-/** Empfängeradresse für neue Reservierungen. */
-const EMPFAENGER = 'info@fuku.lu';
+/**
+ * Empfängeradresse für neue Reservierungen.
+ *
+ * FUKU_TEST_EMPFAENGER setzt nur tools/testserver.sh (TEST_MAIL=…), damit
+ * Testreservierungen an uns statt ans Restaurant gehen. Auf dem Server
+ * gibt es die Variable nicht.
+ */
+define('EMPFAENGER', getenv('FUKU_TEST_EMPFAENGER') ?: 'info@fuku.lu');
 
 /** Absenderadresse. Muss zur Domain gehören, sonst landen Mails im Spam. */
-const ABSENDER = 'noreply@fuku.lu';
+define('ABSENDER', getenv('FUKU_TEST_EMPFAENGER') ?: 'noreply@fuku.lu');
 
 const RESTAURANT_NAME = 'Restaurant Fuku';
 const ZEITZONE = 'Europe/Luxembourg';

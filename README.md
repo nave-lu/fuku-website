@@ -125,7 +125,24 @@ tools/testserver.sh neu
 Dann `http://localhost:4380` öffnen (ohne `neu` das erste Design). Mails
 werden dabei nicht verschickt, sondern als `.eml`-Dateien in
 `testserver/mails/` abgelegt – ein Doppelklick öffnet sie in Apple Mail.
-Ob sie wirklich ankommen, lässt sich erst auf dem Server testen.
+
+Echt verschicken, aber an uns statt ans Restaurant (`brew install msmtp`):
+
+```bash
+TEST_MAIL=info@nave.lu tools/testserver.sh neu
+```
+
+Neue Reservierungen gehen dann an `TEST_MAIL` statt an info@fuku.lu und
+werden über dessen Google-Postfach verschickt. Dafür einmalig ein
+App-Passwort des Kontos (myaccount.google.com/apppasswords) im
+Schlüsselbund ablegen; der Befehl fragt danach:
+
+```bash
+security add-generic-password -a info@nave.lu -s fuku-testserver -T /usr/bin/security -w
+```
+
+Im Formular die eigene Adresse eintragen, dann kommt auch die Bestätigung
+an den Gast bei uns an. Auf dem Server ist `TEST_MAIL` nie gesetzt.
 
 ---
 
