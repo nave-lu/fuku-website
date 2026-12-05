@@ -1,0 +1,454 @@
+@import url('/assets/fonts/fonts.css');
+
+/* ==================================================================
+   Fuku – WordPress-Seiten im Look der neuen Website
+   (Anmeldung, Warenkorb, Kasse, Bestellbestätigung, Kundenkonto)
+
+   Einfügen: WordPress-Admin → Design → Customizer → Zusätzliches CSS,
+   alles ersetzen, „Veröffentlichen“. Die @import-Zeile muss ganz oben
+   bleiben: Sie lädt die Schriften der neuen Website von fuku.lu.
+
+   Gilt nur für das neue Design (Schriften und Farben aus neu/).
+   ================================================================== */
+
+/* ---------- Farben und Formen über die Variablen von Blocksy ---------- */
+body {
+  --fuku-ink: #17110e;
+  --fuku-ink-soft: #453a34;
+  --fuku-muted: #7d6e65;
+  --fuku-paper: #fbf8f4;
+  --fuku-paper-warm: #f5eee5;
+  --fuku-paper-deep: #ece2d5;
+  --fuku-brand: #d8412a;
+  --fuku-brand-deep: #ae2f1c;
+  --fuku-brand-tint: #fdeeea;
+  --fuku-green: #2f7a53;
+  --fuku-green-tint: #e8f3ec;
+  --fuku-line: rgba(23, 17, 14, 0.1);
+  --fuku-line-strong: rgba(23, 17, 14, 0.16);
+  --fuku-display: 'Shippori Mincho B1', 'Hiragino Mincho ProN', Georgia, serif;
+  --fuku-sans: 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --theme-palette-color-1: var(--fuku-brand);
+  --theme-palette-color-2: var(--fuku-brand-deep);
+  --theme-palette-color-3: var(--fuku-ink-soft);
+  --theme-palette-color-4: var(--fuku-ink);
+  --theme-palette-color-5: var(--fuku-paper-deep);
+  --theme-palette-color-6: var(--fuku-paper-warm);
+  --theme-palette-color-7: var(--fuku-paper);
+  --theme-palette-color-8: #ffffff;
+  --theme-text-color: var(--fuku-ink-soft);
+  --theme-headings-color: var(--fuku-ink);
+  --theme-link-initial-color: var(--fuku-brand-deep);
+  --theme-link-hover-color: var(--fuku-brand);
+  --theme-font-family: var(--fuku-sans);
+  --theme-button-background-initial-color: var(--fuku-brand);
+  --theme-button-background-hover-color: var(--fuku-brand-deep);
+  --theme-button-text-initial-color: #ffffff;
+  --theme-button-text-hover-color: #ffffff;
+  --theme-button-border-radius: 999px;
+  --theme-button-padding: 5px 26px;
+  --theme-button-min-height: 50px;
+  --theme-form-field-border-radius: 12px;
+  --theme-form-field-border-initial-color: var(--fuku-line-strong);
+  --theme-form-field-border-focus-color: var(--fuku-brand);
+  --theme-form-field-background-initial-color: #ffffff;
+  --theme-form-field-background-focus-color: #ffffff;
+
+  background: var(--fuku-paper);
+  color: var(--fuku-ink-soft);
+  font-family: var(--fuku-sans);
+}
+
+::selection {
+  background: var(--fuku-brand);
+  color: #ffffff;
+}
+
+/* ---------- Schrift ---------- */
+body h1,
+body h2,
+body h3,
+.woocommerce .page-title,
+.entry-header .page-title {
+  font-family: var(--fuku-display);
+  font-weight: 500;
+  color: var(--fuku-ink);
+  letter-spacing: -0.01em;
+}
+
+body h1,
+.entry-header .page-title {
+  font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+  line-height: 1.1;
+}
+
+body h3 {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.6rem);
+}
+
+/* ---------- Kopf- und Fussbereich ---------- */
+#header,
+#header [data-row] {
+  background: rgba(251, 248, 244, 0.92) !important;
+  border-color: var(--fuku-line) !important;
+  box-shadow: none !important;
+}
+
+#header [data-row='bottom'] {
+  border-top: 1px solid var(--fuku-line);
+}
+
+#header .ct-header-search {
+  display: none;
+}
+
+#header .menu > li > a,
+#header .ct-menu-link {
+  font-family: var(--fuku-sans);
+  font-weight: 500;
+  color: var(--fuku-ink);
+}
+
+#header .menu > li > a:hover,
+#header .current-menu-item > a {
+  color: var(--fuku-brand);
+}
+
+#header .ct-button,
+#header [data-id='button'] a {
+  border-radius: 999px;
+}
+
+#footer,
+#footer [data-row] {
+  background: var(--fuku-paper-warm) !important;
+  color: var(--fuku-muted);
+}
+
+#footer a {
+  color: var(--fuku-ink);
+}
+
+#footer a:hover {
+  color: var(--fuku-brand);
+}
+
+/* Beitragsvorschläge („Empfehlung“) unter Shop-Seiten ausblenden */
+.woocommerce-page .ct-trending-block {
+  display: none;
+}
+
+/* ---------- Seitenrahmen ---------- */
+.woocommerce-page .entry-header {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+}
+
+.woocommerce-page .ct-container-full {
+  padding-top: clamp(1.5rem, 4vw, 3rem);
+  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+}
+
+/* ---------- Knöpfe ---------- */
+.woocommerce .button,
+.woocommerce button.button,
+.woocommerce a.button,
+.woocommerce input.button,
+.woocommerce #respond input#submit,
+.woocommerce .checkout-button,
+.woocommerce #place_order,
+.xoo-el-form-container button.button.btn.xoo-el-action-btn {
+  min-height: 50px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: 999px !important;
+  background: var(--fuku-brand) !important;
+  color: #ffffff !important;
+  font-family: var(--fuku-sans);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  box-shadow: none;
+  transition: background-color 0.18s, transform 0.18s, box-shadow 0.18s;
+}
+
+.woocommerce .button:hover,
+.woocommerce #place_order:hover,
+.woocommerce .checkout-button:hover,
+.xoo-el-form-container button.button.btn.xoo-el-action-btn:hover {
+  background: var(--fuku-brand-deep) !important;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 30px -12px rgba(23, 17, 14, 0.35);
+}
+
+/* Nebenknöpfe (z. B. „Warenkorb aktualisieren“, „Gutschein anwenden“) */
+.woocommerce button[name='update_cart'],
+.woocommerce button[name='apply_coupon'] {
+  background: #ffffff !important;
+  color: var(--fuku-ink) !important;
+  box-shadow: inset 0 0 0 1px var(--fuku-line-strong);
+}
+
+.woocommerce button[name='update_cart']:hover,
+.woocommerce button[name='apply_coupon']:hover {
+  background: var(--fuku-paper-warm) !important;
+}
+
+.woocommerce #place_order {
+  width: 100%;
+  min-height: 56px;
+  font-size: 16px;
+}
+
+/* ---------- Formularfelder ---------- */
+.woocommerce form .form-row input.input-text,
+.woocommerce form .form-row textarea,
+.woocommerce form .form-row select,
+.woocommerce .select2-container .select2-selection,
+.xoo-el-form-container .xoo-aff-group input[type='text'],
+.xoo-el-form-container .xoo-aff-group input[type='email'],
+.xoo-el-form-container .xoo-aff-group input[type='password'],
+.woocommerce .coupon input.input-text {
+  min-height: 50px;
+  border: 1px solid var(--fuku-line-strong) !important;
+  border-radius: 12px !important;
+  background: #ffffff !important;
+  color: var(--fuku-ink);
+  font-family: var(--fuku-sans);
+  font-size: 15px;
+  box-shadow: none;
+}
+
+.woocommerce form .form-row input.input-text:focus,
+.woocommerce form .form-row textarea:focus,
+.woocommerce form .form-row select:focus,
+.xoo-el-form-container .xoo-aff-group input:focus {
+  border-color: var(--fuku-brand) !important;
+  box-shadow: 0 0 0 3px rgba(216, 65, 42, 0.18) !important;
+  outline: none;
+}
+
+.woocommerce form .form-row label,
+.woocommerce-checkout h3 {
+  color: var(--fuku-ink);
+  font-weight: 600;
+}
+
+.woocommerce form .form-row .required {
+  color: var(--fuku-brand);
+}
+
+/* Symbole links in den Feldern von „Easy Login“ */
+.xoo-el-form-container .xoo-aff-input-icon {
+  border-radius: 12px 0 0 12px;
+  background: var(--fuku-paper-warm) !important;
+  color: var(--fuku-muted) !important;
+  border-color: var(--fuku-line-strong) !important;
+}
+
+.xoo-el-form-container .xoo-aff-input-icon + input {
+  border-radius: 0 12px 12px 0 !important;
+}
+
+/* ---------- Anmeldung (Plugin „Easy Login“) ---------- */
+.xoo-el-form-container.xoo-el-form-inline {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid var(--fuku-line);
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(23, 17, 14, 0.06);
+}
+
+.xoo-el-form-container ul.xoo-el-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--fuku-paper-warm);
+  border: 0;
+}
+
+.xoo-el-form-container ul.xoo-el-tabs li {
+  flex: 1;
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  color: var(--fuku-muted) !important;
+  font-weight: 600;
+  text-align: center;
+}
+
+.xoo-el-form-container ul.xoo-el-tabs li.xoo-el-active {
+  background: #ffffff !important;
+  color: var(--fuku-ink) !important;
+  box-shadow: 0 1px 2px rgba(23, 17, 14, 0.08);
+}
+
+.xoo-el-form-container a,
+.xoo-el-form-container .xoo-el-lostpw-tgr {
+  color: var(--fuku-brand-deep) !important;
+}
+
+/* ---------- Hinweise ---------- */
+.woocommerce-info,
+.woocommerce-message,
+.woocommerce-error,
+.woocommerce-notices-wrapper > div {
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: #ffffff !important;
+  box-shadow: inset 0 0 0 1px var(--fuku-line), 0 1px 2px rgba(23, 17, 14, 0.04);
+  color: var(--fuku-ink-soft) !important;
+}
+
+.woocommerce-info::before,
+.woocommerce-message::before {
+  color: var(--fuku-brand) !important;
+}
+
+.woocommerce-message::before {
+  color: var(--fuku-green) !important;
+}
+
+.woocommerce-error {
+  background: var(--fuku-brand-tint) !important;
+  color: var(--fuku-brand-deep) !important;
+}
+
+/* ---------- Warenkorb ---------- */
+.woocommerce table.shop_table {
+  border: 1px solid var(--fuku-line) !important;
+  border-radius: 18px;
+  border-collapse: separate;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.woocommerce table.shop_table th {
+  background: var(--fuku-paper-warm);
+  color: var(--fuku-ink);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.woocommerce table.shop_table td,
+.woocommerce table.shop_table th {
+  border-color: var(--fuku-line) !important;
+}
+
+.woocommerce table.shop_table .product-name a {
+  color: var(--fuku-ink);
+  font-weight: 600;
+}
+
+.woocommerce .cart_totals,
+.woocommerce-checkout #order_review,
+.woocommerce-checkout-review-order {
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--fuku-line);
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.woocommerce .cart_totals table.shop_table,
+.woocommerce-checkout-review-order table.shop_table {
+  border: 0 !important;
+  border-radius: 0;
+}
+
+.woocommerce .order-total .amount,
+.woocommerce .cart_totals .order-total td {
+  color: var(--fuku-ink);
+  font-size: 1.15em;
+  font-weight: 700;
+}
+
+.woocommerce a.remove {
+  color: var(--fuku-muted) !important;
+  border-radius: 999px;
+}
+
+.woocommerce a.remove:hover {
+  background: var(--fuku-brand) !important;
+  color: #ffffff !important;
+}
+
+/* ---------- Kasse ---------- */
+.woocommerce-checkout #customer_details .col-1,
+.woocommerce-checkout #customer_details .col-2 {
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+  border: 1px solid var(--fuku-line);
+  border-radius: 22px;
+  background: #ffffff;
+}
+
+.woocommerce-checkout #customer_details .col-2 {
+  margin-top: 1rem;
+}
+
+.woocommerce-checkout #payment {
+  border-radius: 18px;
+  background: var(--fuku-paper-warm) !important;
+}
+
+.woocommerce-checkout #payment ul.payment_methods {
+  border-color: var(--fuku-line) !important;
+}
+
+.woocommerce-checkout #payment div.payment_box {
+  border-radius: 12px;
+  background: #ffffff !important;
+  color: var(--fuku-ink-soft);
+}
+
+.woocommerce-checkout #payment div.payment_box::before {
+  border-bottom-color: #ffffff !important;
+}
+
+.woocommerce input[type='radio'],
+.woocommerce input[type='checkbox'] {
+  accent-color: var(--fuku-brand);
+}
+
+/* ---------- Bestellbestätigung ---------- */
+.woocommerce-order .woocommerce-thankyou-order-received {
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: var(--fuku-green-tint);
+  color: var(--fuku-green);
+  font-weight: 600;
+}
+
+.woocommerce-order ul.order_details {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--fuku-line);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.woocommerce-order ul.order_details li {
+  border-color: var(--fuku-line) !important;
+}
+
+/* ---------- Kundenkonto ---------- */
+.woocommerce-account .woocommerce-MyAccount-navigation ul {
+  padding: 6px;
+  border: 1px solid var(--fuku-line);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation li a {
+  border-radius: 12px;
+  color: var(--fuku-ink);
+}
+
+.woocommerce-account .woocommerce-MyAccount-navigation li.is-active a,
+.woocommerce-account .woocommerce-MyAccount-navigation li a:hover {
+  background: var(--fuku-brand-tint);
+  color: var(--fuku-brand-deep);
+}
