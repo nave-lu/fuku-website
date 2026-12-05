@@ -2276,6 +2276,19 @@ body::after {
   font-size: var(--step--1);
 }
 
+/* Rechtstexte: alle Sprachfassungen stehen im HTML, sichtbar ist nur die
+   zur gewählten Sprache. Ohne JavaScript bleibt Deutsch (lang="de"). */
+[data-lang-block] {
+  display: none;
+}
+
+html[lang='de'] [data-lang-block='de'],
+html[lang='fr'] [data-lang-block='fr'],
+html[lang='en'] [data-lang-block='en'],
+html[lang='nl'] [data-lang-block='nl'] {
+  display: block;
+}
+
 .legal__lang:empty {
   display: none;
 }

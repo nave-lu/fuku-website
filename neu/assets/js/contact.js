@@ -6,7 +6,7 @@
    werden von boot() aus RESTAURANT gefüllt.
    ================================================================== */
 
-import { boot } from './app.js?v=20261205i';
+import { boot } from './app.js?v=20261205j';
 
 boot();
 
