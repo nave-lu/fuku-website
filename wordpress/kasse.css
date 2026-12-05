@@ -362,6 +362,18 @@ body h3 {
   border-radius: 0;
 }
 
+/* Warenkorb und Kasse breiter als Blocksys 750px, Summen-Spalte fest */
+.woocommerce-cart .entry-content > .woocommerce,
+.woocommerce-checkout .entry-content > .woocommerce {
+  max-width: min(1080px, calc(100% - 40px)) !important;
+}
+
+@media (min-width: 1000px) {
+  .ct-woocommerce-cart-form {
+    grid-template-columns: minmax(0, 1fr) 340px !important;
+  }
+}
+
 /* Innenabstand am Rand der Warenkorb-Tabelle */
 .woocommerce-cart-form table.shop_table th:first-child,
 .woocommerce-cart-form table.shop_table td:first-child {
@@ -386,6 +398,8 @@ body h3 {
   font-weight: 600;
   letter-spacing: 0;
   text-transform: none;
+  overflow-wrap: normal;
+  padding-right: 16px;
 }
 
 .woocommerce .order-total .amount,
