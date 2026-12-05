@@ -90,9 +90,14 @@ body h3 {
 /* ---------- Kopf- und Fussbereich ---------- */
 #header,
 #header [data-row] {
-  background: rgba(251, 248, 244, 0.92) !important;
+  background: rgba(251, 248, 244, 0.97) !important;
   border-color: var(--fuku-line) !important;
   box-shadow: none !important;
+}
+
+#header [data-sticky] [data-row] {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 #header [data-row='bottom'] {
@@ -238,16 +243,13 @@ body h3 {
   color: var(--fuku-brand);
 }
 
-/* Symbole links in den Feldern von „Easy Login“ */
+/* Symbole links in den Feldern von „Easy Login“ ausblenden – wie auf der neuen Website */
 .xoo-el-form-container .xoo-aff-input-icon {
-  border-radius: 12px 0 0 12px;
-  background: var(--fuku-paper-warm) !important;
-  color: var(--fuku-muted) !important;
-  border-color: var(--fuku-line-strong) !important;
+  display: none !important;
 }
 
-.xoo-el-form-container .xoo-aff-input-icon + input {
-  border-radius: 0 12px 12px 0 !important;
+.xoo-el-form-container .xoo-aff-group input {
+  padding-left: 16px !important;
 }
 
 /* ---------- Anmeldung (Plugin „Easy Login“) ---------- */
@@ -358,6 +360,32 @@ body h3 {
 .woocommerce-checkout-review-order table.shop_table {
   border: 0 !important;
   border-radius: 0;
+}
+
+/* Innenabstand am Rand der Warenkorb-Tabelle */
+.woocommerce-cart-form table.shop_table th:first-child,
+.woocommerce-cart-form table.shop_table td:first-child {
+  padding-left: 20px;
+}
+
+.woocommerce-cart-form table.shop_table th:last-child,
+.woocommerce-cart-form table.shop_table td:last-child {
+  padding-right: 20px;
+}
+
+.woocommerce-cart-form table.shop_table td.actions {
+  padding: 20px;
+}
+
+/* In den Summen-Kästen keine Kopfzeilen-Optik */
+.woocommerce .cart_totals table.shop_table th,
+.woocommerce-checkout-review-order table.shop_table tfoot th {
+  background: transparent;
+  color: var(--fuku-ink-soft);
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
 .woocommerce .order-total .amount,
