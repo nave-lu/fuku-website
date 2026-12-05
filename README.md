@@ -16,6 +16,7 @@ reservieren.html    Tischreservierung
 kontakt.html        Kontakt, Anfahrt, Impressum, Datenschutz
 
 reservierung.php    Server-Endpunkt für Reservierungen
+reservierung-antwort.php  Seite hinter den Knöpfen Bestätigen/Ablehnen
 menu-abgleich.php   Speisekarte aus WooCommerce abgleichen (Cronjob auf dem Server)
 _reservierungen/    Sicherungskopien der Reservierungen (nicht öffentlich)
 
@@ -221,6 +222,21 @@ Formular Zeiten anbieten, die der Server anschliessend ablehnt.
 4. Eine E-Mail geht an `info@fuku.lu` (Antwortadresse ist der Gast), eine
    Eingangsbestätigung an den Gast – in dessen Sprache.
 5. Der Gast sieht eine Referenznummer.
+
+### Bestätigen oder ablehnen
+
+Die Mail ans Restaurant hat zwei Knöpfe, **Bestätigen** und **Ablehnen**.
+Sie öffnen eine kleine Seite mit allen Angaben und einem Feld für eine
+freiwillige Nachricht an den Gast („Leider ausgebucht – 19:30 wäre frei“).
+Erst der Knopf auf dieser Seite entscheidet: Manche Mailprogramme rufen
+Links zur Virenprüfung vorab auf, das darf nichts auslösen.
+
+Danach bekommt der Gast sofort eine E-Mail in seiner Sprache, Antworten
+darauf gehen an `info@fuku.lu`. Ein zweiter Klick zeigt nur noch, wann
+entschieden wurde. Jede Anfrage liegt dafür als JSON-Datei in
+`_reservierungen/anfragen/`, geschützt mit einem geheimen Schlüssel aus
+dem Link (gespeichert wird nur dessen Hash). Die Dateien werden 30 Tage
+nach dem spätesten möglichen Termin gelöscht.
 
 Der Versand nutzt `wp_mail()`, sobald WordPress auf demselben Server liegt.
 Damit gilt automatisch dieselbe SMTP-Einstellung wie für die bestehenden

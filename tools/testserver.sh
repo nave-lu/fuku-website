@@ -117,6 +117,7 @@ fi
 # Nur aufbauen, nicht starten (z. B. wenn ein anderes Programm den Server startet)
 [[ -n "${NUR_BAUEN:-}" ]] && { echo "$DIR"; exit 0; }
 
+export FUKU_TEST_BASIS="http://localhost:$PORT"
 echo "Testserver: http://localhost:$PORT  (Design: ${DESIGN:-erstes})"
 echo "E-Mails:    $DIR/mails/"
 [[ -n "${TEST_MAIL:-}" ]] && echo "Versand:    echt $VERSAND, Reservierungen gehen an $TEST_MAIL (Protokoll: $DIR/msmtp.log)"

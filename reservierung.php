@@ -65,6 +65,18 @@ const MAX_PERSONEN        = 10;  // grössere Gruppen bitte per E-Mail
 /** Ablage der Sicherungskopie. Muss vom Web aus gesperrt sein (.htaccess). */
 const LOG_VERZEICHNIS = __DIR__ . '/_reservierungen';
 
+/** Offene Anfragen für Bestätigen/Ablehnen, eine JSON-Datei je Referenz. */
+const ANFRAGEN_VERZEICHNIS = LOG_VERZEICHNIS . '/anfragen';
+
+/** Anfragen werden so viele Tage nach dem Termin gelöscht. */
+const ANFRAGEN_AUFBEWAHREN_TAGE = 30;
+
+/**
+ * Adresse der Website für die Knöpfe in der Mail ans Restaurant.
+ * FUKU_TEST_BASIS setzt nur tools/testserver.sh (http://localhost:…).
+ */
+define('BASIS_URL', rtrim(getenv('FUKU_TEST_BASIS') ?: 'https://fuku.lu', '/'));
+
 /** Höchstens so viele Anfragen je IP-Adresse und Stunde. */
 const LIMIT_PRO_STUNDE = 5;
 
@@ -109,6 +121,101 @@ function kuerze(string $wert, int $laenge): string
 function laenge(string $wert): int
 {
     return function_exists('mb_strlen') ? mb_strlen($wert) : strlen($wert);
+}
+
+/* =====================================================================
+   Versand
+   ===================================================================== */
+
+/**
+ * Verschickt eine Mail, als reinen Text oder – mit $html – als HTML mit
+ * Textfassung für Mailprogramme ohne HTML.
+ *
+ * Bevorzugt wp_mail(): Damit gilt dieselbe SMTP-Einstellung wie für die
+ * bestehenden WordPress- und WooCommerce-Mails, was die Zustellrate
+ * deutlich verbessert. Ist WordPress nicht erreichbar, greift mail().
+ */
+function sendeMail(string $an, string $betreff, string $text, string $antwortAn = '', string $html = ''): bool
+{
+    $kopf = ['From: ' . sprintf('%s <%s>', RESTAURANT_NAME, ABSENDER)];
+    if ($antwortAn !== '') {
+        $kopf[] = 'Reply-To: ' . $antwortAn;
+    }
+
+    if (function_exists('wp_mail')) {
+        if ($html === '') {
+            $kopf[] = 'Content-Type: text/plain; charset=UTF-8';
+            return (bool) wp_mail($an, $betreff, $text, $kopf);
+        }
+        // Textfassung über PHPMailer anhängen, nur für diese eine Mail.
+        $textfassung = static function ($mailer) use ($text): void {
+            $mailer->AltBody = $text;
+        };
+        $kopf[] = 'Content-Type: text/html; charset=UTF-8';
+        add_action('phpmailer_init', $textfassung);
+        $ok = (bool) wp_mail($an, $betreff, $html, $kopf);
+        remove_action('phpmailer_init', $textfassung);
+        return $ok;
+    }
+
+    $kopf[] = 'MIME-Version: 1.0';
+    if ($html === '') {
+        $kopf[] = 'Content-Type: text/plain; charset=UTF-8';
+        $kopf[] = 'Content-Transfer-Encoding: base64';
+        $koerper = chunk_split(base64_encode($text));
+    } else {
+        $grenze = 'fuku-' . bin2hex(random_bytes(8));
+        $kopf[] = 'Content-Type: multipart/alternative; boundary="' . $grenze . '"';
+        $teil = static function (string $typ, string $inhalt) use ($grenze): string {
+            return "--{$grenze}\r\nContent-Type: {$typ}; charset=UTF-8\r\n"
+                . "Content-Transfer-Encoding: base64\r\n\r\n"
+                . chunk_split(base64_encode($inhalt)) . "\r\n";
+        };
+        $koerper = $teil('text/plain', $text) . $teil('text/html', $html) . "--{$grenze}--\r\n";
+    }
+
+    return mail(
+        $an,
+        '=?UTF-8?B?' . base64_encode($betreff) . '?=',
+        $koerper,
+        implode("\r\n", $kopf)
+    );
+}
+
+/** Für HTML-Mails und die Antwortseite. */
+function h(string $wert): string
+{
+    return htmlspecialchars($wert, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+/*
+ * WordPress laden, falls es neben dieser Datei liegt – dann steht
+ * wp_mail() mit der dort eingerichteten SMTP-Konfiguration bereit.
+ * Die Ausgabe wird verworfen, damit nichts die Antwort verunreinigt
+ * (Leerzeichen, BOM oder Meldungen aus Plugins). Muss auf oberster Ebene
+ * stehen: WordPress erwartet seine Variablen global.
+ */
+foreach ([__DIR__ . '/wp-load.php', dirname(__DIR__) . '/wp-load.php'] as $pfad) {
+    if (is_readable($pfad)) {
+        ob_start();
+        try {
+            require_once $pfad;
+        } catch (Throwable $e) {
+            // Ohne WordPress geht es mit mail() weiter.
+        }
+        ob_end_clean();
+        break;
+    }
+}
+
+/* =====================================================================
+   Knöpfe aus der Mail ans Restaurant: Bestätigen oder Ablehnen
+   ===================================================================== */
+
+if (isset($_GET['r'])) {
+    define('FUKU_RESERVIERUNG', true);
+    require __DIR__ . '/reservierung-antwort.php';
+    exit;
 }
 
 /* =====================================================================
@@ -268,9 +375,18 @@ $wochentage = [
 
 $tagName    = $wochentage[$sprache][$wochentag];
 $datumLang  = $tagName . ', ' . $termin->format('d.m.Y');
-$referenz   = strtoupper(substr(hash('sha256', $email . $datum . $uhrzeit . microtime()), 0, 6));
+$datumTeam  = $wochentage['de'][$wochentag] . ', ' . $termin->format('d.m.Y');
+do {
+    $referenz = strtoupper(bin2hex(random_bytes(3)));
+} while (file_exists(ANFRAGEN_VERZEICHNIS . '/' . $referenz . '.json'));
 
 /* --- Mail ans Restaurant ------------------------------------------- */
+
+// Geheimer Schlüssel für die Knöpfe. Gespeichert wird nur sein Hash.
+$schluessel = bin2hex(random_bytes(16));
+$link = BASIS_URL . '/reservierung.php?r=' . $referenz . '&t=' . $schluessel;
+$linkJa = $link . '&a=ja';
+$linkNein = $link . '&a=nein';
 
 $betreffTeam = sprintf('Reservierung %s · %s Uhr · %d Pers. (%s)', $termin->format('d.m.Y'), $uhrzeit, $personen, $referenz);
 
@@ -278,7 +394,7 @@ $textTeam = <<<TEXT
 Neue Tischreservierung über die Website
 
 Referenz:   {$referenz}
-Datum:      {$datumLang}
+Datum:      {$datumTeam}
 Uhrzeit:    {$uhrzeit} Uhr
 Personen:   {$personen}
 
@@ -290,9 +406,38 @@ Sprache:    {$sprache}
 Anmerkung:
 {$hinweis}
 
---
-Bitte dem Gast direkt antworten – die Adresse ist als Antwortadresse hinterlegt.
+Bestätigen: {$linkJa}
+Ablehnen:   {$linkNein}
+
+Der Gast bekommt dann automatisch eine E-Mail in seiner Sprache.
+Oder einfach auf diese Mail antworten – sie geht direkt an den Gast.
 TEXT;
+
+$zeile = static function (string $titel, string $wert): string {
+    return '<tr><td style="padding:4px 16px 4px 0;color:#7d6e65;white-space:nowrap;vertical-align:top">' . h($titel)
+        . '</td><td style="padding:4px 0;color:#17110e">' . $wert . '</td></tr>';
+};
+$knopf = static function (string $url, string $text, string $farbe): string {
+    return '<a href="' . h($url) . '" style="display:inline-block;margin:0 8px 8px 0;padding:13px 26px;border-radius:999px;'
+        . 'background:' . $farbe . ';color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none">' . h($text) . '</a>';
+};
+$htmlTeam = '<!doctype html><html lang="de"><body style="margin:0;padding:24px;background:#fbf8f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#17110e">'
+    . '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #ece2d5;border-radius:16px;padding:24px">'
+    . '<p style="margin:0 0 4px;color:#d8412a;font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">Neue Tischreservierung</p>'
+    . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">' . h($datumTeam) . ' · ' . h($uhrzeit) . ' Uhr · ' . $personen . ' Pers.</h1>'
+    . '<table role="presentation" style="border-collapse:collapse;margin:0 0 20px">'
+    . $zeile('Name', h($name))
+    . $zeile('Telefon', '<a href="tel:' . h(preg_replace('/[^+\d]/', '', $telefon) ?? '') . '" style="color:#ae2f1c">' . h($telefon) . '</a>')
+    . $zeile('E-Mail', '<a href="mailto:' . h($email) . '" style="color:#ae2f1c">' . h($email) . '</a>')
+    . $zeile('Sprache', h(strtoupper($sprache)))
+    . ($hinweis !== '' ? $zeile('Anmerkung', nl2br(h($hinweis))) : '')
+    . $zeile('Referenz', h($referenz))
+    . '</table>'
+    . $knopf($linkJa, 'Bestätigen', '#2f7a53')
+    . $knopf($linkNein, 'Ablehnen', '#ae2f1c')
+    . '<p style="margin:12px 0 0;color:#7d6e65;font-size:13px">Der Gast bekommt danach automatisch eine E-Mail in seiner Sprache. '
+    . 'Oder einfach auf diese Mail antworten – sie geht direkt an den Gast.</p>'
+    . '</div></body></html>';
 
 /* --- Eingangsbestätigung an den Gast -------------------------------- */
 
@@ -374,58 +519,6 @@ Restaurant Fuku
 TEXT,
 ][$sprache];
 
-/* =====================================================================
-   Versand
-   ===================================================================== */
-
-/**
- * Verschickt eine Nur-Text-Mail.
- *
- * Bevorzugt wp_mail(): Damit gilt dieselbe SMTP-Einstellung wie für die
- * bestehenden WordPress- und WooCommerce-Mails, was die Zustellrate
- * deutlich verbessert. Ist WordPress nicht erreichbar, greift mail().
- */
-function sendeMail(string $an, string $betreff, string $text, string $antwortAn = ''): bool
-{
-    $kopf = [
-        'From: ' . sprintf('%s <%s>', RESTAURANT_NAME, ABSENDER),
-        'Content-Type: text/plain; charset=UTF-8',
-    ];
-    if ($antwortAn !== '') {
-        $kopf[] = 'Reply-To: ' . $antwortAn;
-    }
-
-    if (function_exists('wp_mail')) {
-        return (bool) wp_mail($an, $betreff, $text, $kopf);
-    }
-
-    return mail(
-        $an,
-        '=?UTF-8?B?' . base64_encode($betreff) . '?=',
-        $text,
-        implode("\r\n", $kopf)
-    );
-}
-
-/*
- * WordPress laden, falls es neben dieser Datei liegt – dann steht
- * wp_mail() mit der dort eingerichteten SMTP-Konfiguration bereit.
- * Die Ausgabe wird verworfen, damit nichts die JSON-Antwort verunreinigt
- * (Leerzeichen, BOM oder Meldungen aus Plugins).
- */
-foreach ([__DIR__ . '/wp-load.php', dirname(__DIR__) . '/wp-load.php'] as $pfad) {
-    if (is_readable($pfad)) {
-        ob_start();
-        try {
-            require_once $pfad;
-        } catch (Throwable $e) {
-            // Ohne WordPress geht es mit mail() weiter.
-        }
-        ob_end_clean();
-        break;
-    }
-}
-
 /* --- Sicherungskopie zuerst: sie darf nie an einem Mailfehler scheitern --- */
 
 $logDatei = LOG_VERZEICHNIS . '/reservierungen-' . $jetzt->format('Y-m') . '.csv';
@@ -453,7 +546,34 @@ if ($zeiger = @fopen($logDatei, 'a')) {
     fclose($zeiger);
 }
 
-$anTeam = sendeMail(EMPFAENGER, $betreffTeam, $textTeam, sprintf('%s <%s>', $name, $email));
+/* --- Anfrage für Bestätigen/Ablehnen ablegen --- */
+
+if (!is_dir(ANFRAGEN_VERZEICHNIS)) {
+    @mkdir(ANFRAGEN_VERZEICHNIS, 0750, true);
+}
+@file_put_contents(ANFRAGEN_VERZEICHNIS . '/' . $referenz . '.json', json_encode([
+    'referenz'  => $referenz,
+    'schluessel' => hash('sha256', $schluessel),
+    'eingang'   => $jetzt->format('Y-m-d H:i:s'),
+    'datum'     => $datum,
+    'uhrzeit'   => $uhrzeit,
+    'personen'  => $personen,
+    'name'      => $name,
+    'email'     => $email,
+    'telefon'   => $telefon,
+    'sprache'   => $sprache,
+    'hinweis'   => $hinweis,
+    'status'    => 'offen',
+], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT), LOCK_EX);
+
+// Aufräumen: Anfragen, deren Termin lange vorbei ist
+foreach (glob(ANFRAGEN_VERZEICHNIS . '/*.json') ?: [] as $alt) {
+    if (filemtime($alt) < time() - (MAX_TAGE_IM_VORAUS + ANFRAGEN_AUFBEWAHREN_TAGE) * 86400) {
+        @unlink($alt);
+    }
+}
+
+$anTeam = sendeMail(EMPFAENGER, $betreffTeam, $textTeam, sprintf('%s <%s>', $name, $email), $htmlTeam);
 
 // Die Bestätigung an den Gast ist Beiwerk – ihr Scheitern darf die
 // Reservierung nicht als fehlgeschlagen erscheinen lassen.

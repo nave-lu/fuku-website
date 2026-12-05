@@ -43,7 +43,7 @@ done
 cp -R "$SRC/assets" "$STAGE/assets"
 
 # Server-Dateien, Konfiguration und Speisekarte
-cp .htaccess reservierung.php menu-abgleich.php "$STAGE/"
+cp .htaccess reservierung.php reservierung-antwort.php menu-abgleich.php "$STAGE/"
 mkdir -p "$STAGE/data" "$STAGE/_reservierungen"
 cp data/menu.json "$STAGE/data/"
 cp _reservierungen/.htaccess "$STAGE/_reservierungen/"
