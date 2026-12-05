@@ -7,9 +7,9 @@
    hier geht es um Bedienkomfort, nicht um Absicherung.
    ================================================================== */
 
-import { boot, RESTAURANT, RESERVATION, formatTime, localNow } from './app.js?v=20261205j';
-import { t, getLang, getLocale, onLangChange, apply } from './i18n.js?v=20261205j';
-import { icon } from './icons.js?v=20261205j';
+import { boot, RESTAURANT, RESERVATION, formatTime, localNow } from './app.js?v=20261205k';
+import { t, getLang, getLocale, onLangChange, apply } from './i18n.js?v=20261205k';
+import { icon } from './icons.js?v=20261205k';
 
 boot();
 

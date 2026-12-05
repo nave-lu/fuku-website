@@ -1764,6 +1764,10 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
+  /* Mit left: 50% bekäme der Knopf sonst nur die halbe Kartenbreite, und
+     längere Texte (Französisch) liefen rechts über den Rand hinaus. */
+  width: max-content;
+  max-width: calc(100% - 1.5rem);
   padding: 0.72rem 1.25rem;
   border-radius: var(--r-full);
   background: var(--surface);
