@@ -180,6 +180,33 @@ WooCommerce reicht den Nonce-Header nicht an die Teilanfragen von
 `401 woocommerce_rest_missing_nonce`. Die Positionen werden deshalb
 nacheinander übertragen.
 
+### Kasse im neuen Look
+
+Warenkorb, Anmeldung, Kasse und Kundenkonto bleiben WordPress-Seiten
+(Theme Blocksy). Damit sie zur neuen Website passen, gibt es
+`wordpress/kasse.css`. Sie ändert nur das Aussehen, keine Funktion:
+Farben, Schriften, runde Knöpfe, Karten für Warenkorb, Summen und
+Kassenformular, die Anmeldemaske (Plugin Easy Login) und die Kopfleiste.
+
+1. In WordPress **Design → Customizer → Zusätzliches CSS** öffnen.
+2. Den kompletten Inhalt von `wordpress/kasse.css` einfügen und
+   **Veröffentlichen**. Vorher vorhandenes CSS dort nicht löschen, sondern
+   die neue Datei darunter setzen.
+3. Die Schriften kommen über `@import url('/assets/fonts/fonts.css')` von
+   der neuen Website. Die Datei muss also nach dem Hochladen der neuen Seiten
+   eingefügt werden, sonst erscheinen Ersatzschriften.
+4. **Menü in der Kopfleiste** (Design → Menüs, Hauptmenü): Einträge auf
+   Startseite `/`, Karte & Bestellen `/bestellen`, Reservieren `/reservieren`
+   und Kontakt `/kontakt` umstellen. Die alten Einträge („Kommandant“,
+   Kategorien-Menü) entfernen. Namen wie „Heim“ oder „Panier“ entstehen,
+   weil GTranslate die Menüwörter maschinell übersetzt. Nach dem Umstellen
+   das Menü einmal in jeder Sprache ansehen.
+5. **Prüfen:** `/cart/` mit einem Artikel, `/my-account/` abgemeldet,
+   dann eine Testbestellung bis zur Zahlungsseite und zur
+   Bestellbestätigung, jeweils am Computer und am Handy.
+
+Rückgängig machen: den eingefügten Block im Customizer wieder löschen.
+
 ---
 
 ## Tischreservierung
@@ -503,6 +530,8 @@ Startadresse:
    `fuku.lu/my-account/` die gewohnten WordPress-Seiten, `fuku.lu/menu/`
    leitet auf `/bestellen` weiter. Danach eine Testbestellung bis zur
    Bestätigungsmail durchspielen und anschliessend in WooCommerce stornieren.
+8. **Kasse anpassen:** `wordpress/kasse.css` im Customizer einfügen und das
+   Menü umstellen (siehe „Kasse im neuen Look“).
 
 Alte WordPress-Adressen leitet die `.htaccess` dauerhaft (301) weiter:
 `/menu/`, `/shop/`, `/product/…` und `/product-category/…` → `/bestellen`,
