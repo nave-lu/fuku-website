@@ -60,27 +60,46 @@ SENDMAIL="$DIR/mail-mitschnitt.sh"
 
 # Echter Versand an uns statt ans Restaurant:
 #   TEST_MAIL=info@nave.lu tools/testserver.sh neu
-# Reservierungen gehen dann an TEST_MAIL statt an info@fuku.lu und werden
-# über dessen Postfach verschickt (Google Workspace, smtp.gmail.com).
-# Das App-Passwort liegt im macOS-Schlüsselbund, einmalig anlegen mit:
+# Reservierungen gehen dann an TEST_MAIL statt an info@fuku.lu.
+#
+# Ohne Passwort (Standard): direkt an den Posteingangs-Server der Domain
+# (MX, Port 25). Braucht keine Zugangsdaten, landet aber eher im Spam.
+# Mit App-Passwort im Schlüsselbund: über smtp.gmail.com, einmalig anlegen mit
 #   security add-generic-password -a info@nave.lu -s fuku-testserver -T /usr/bin/security -w
 # Die Bestätigung an den Gast geht an die Adresse im Formular –
 # dort also ebenfalls die eigene Adresse eintragen.
 if [[ -n "${TEST_MAIL:-}" ]]; then
   MSMTP="$(command -v msmtp)" || { echo "msmtp fehlt: brew install msmtp" >&2; exit 1; }
+  if security find-generic-password -a "$TEST_MAIL" -s fuku-testserver >/dev/null 2>&1; then
+    KONTO="host ${SMTP_HOST:-smtp.gmail.com}
+port 587
+auth on
+user $TEST_MAIL
+passwordeval \"security find-generic-password -a $TEST_MAIL -s fuku-testserver -w\"
+from $TEST_MAIL"
+    VERSAND="über ${SMTP_HOST:-smtp.gmail.com}"
+  else
+    MX="$(dig +short MX "${TEST_MAIL#*@}" | sort -n | head -1 | awk '{print $2}' | sed 's/\.$//')"
+    [[ -n "$MX" ]] || { echo "Kein Mailserver für ${TEST_MAIL#*@} gefunden" >&2; exit 1; }
+    # IPv4 erzwingen: Über IPv6 lehnt Gmail Mails von Heimanschlüssen ab
+    MX_IP="$(dig +short A "$MX" | grep -E '^[0-9.]+$' | head -1)"
+    KONTO="host ${MX_IP:-$MX}
+tls_host_override $MX
+port 25
+auth off
+tls_starttls on
+from noreply@fuku.lu"
+    VERSAND="direkt an $MX"
+  fi
   cat > "$DIR/msmtprc" <<RC
 defaults
-auth on
 tls on
 tls_trust_file /etc/ssl/cert.pem
 logfile $DIR/msmtp.log
+domain $(hostname -s 2>/dev/null || echo testserver).local
 
 account test
-host ${SMTP_HOST:-smtp.gmail.com}
-port 587
-from $TEST_MAIL
-user $TEST_MAIL
-passwordeval "security find-generic-password -a $TEST_MAIL -s fuku-testserver -w"
+$KONTO
 
 account default : test
 RC
@@ -100,7 +119,7 @@ fi
 
 echo "Testserver: http://localhost:$PORT  (Design: ${DESIGN:-erstes})"
 echo "E-Mails:    $DIR/mails/"
-[[ -n "${TEST_MAIL:-}" ]] && echo "Versand:    echt, Reservierungen gehen an $TEST_MAIL (Protokoll: $DIR/msmtp.log)"
+[[ -n "${TEST_MAIL:-}" ]] && echo "Versand:    echt $VERSAND, Reservierungen gehen an $TEST_MAIL (Protokoll: $DIR/msmtp.log)"
 exec php -S "localhost:$PORT" -t "$DIR/site" \
   -d sendmail_path="$SENDMAIL" \
   "$DIR/router.php"

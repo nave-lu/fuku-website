@@ -34,7 +34,7 @@ ini_set('display_errors', '0');
 define('EMPFAENGER', getenv('FUKU_TEST_EMPFAENGER') ?: 'info@fuku.lu');
 
 /** Absenderadresse. Muss zur Domain gehören, sonst landen Mails im Spam. */
-define('ABSENDER', getenv('FUKU_TEST_EMPFAENGER') ?: 'noreply@fuku.lu');
+const ABSENDER = 'noreply@fuku.lu';
 
 const RESTAURANT_NAME = 'Restaurant Fuku';
 const ZEITZONE = 'Europe/Luxembourg';

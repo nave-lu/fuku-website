@@ -132,10 +132,13 @@ Echt verschicken, aber an uns statt ans Restaurant (`brew install msmtp`):
 TEST_MAIL=info@nave.lu tools/testserver.sh neu
 ```
 
-Neue Reservierungen gehen dann an `TEST_MAIL` statt an info@fuku.lu und
-werden über dessen Google-Postfach verschickt. Dafür einmalig ein
-App-Passwort des Kontos (myaccount.google.com/apppasswords) im
-Schlüsselbund ablegen; der Befehl fragt danach:
+Neue Reservierungen gehen dann an `TEST_MAIL` statt an info@fuku.lu.
+Ohne weitere Einrichtung liefert der Testserver direkt an den Mailserver
+der Empfänger-Domain (Port 25, über IPv4). Das braucht kein Passwort, die
+Mails landen aber meist im Spam-Ordner. Zuverlässiger geht es über das
+Google-Postfach mit einem App-Passwort (myaccount.google.com/apppasswords,
+nur mit Bestätigung in zwei Schritten), einmalig im Schlüsselbund ablegen;
+der Befehl fragt danach:
 
 ```bash
 security add-generic-password -a info@nave.lu -s fuku-testserver -T /usr/bin/security -w
