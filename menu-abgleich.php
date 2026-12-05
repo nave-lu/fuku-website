@@ -752,6 +752,32 @@ const REDUNDANT_PREFIX = [
 /** Schärfe-Kennzeichnung anhand des Gerichtnamens. */
 const SPICY_RE = '~(*UTF)piquant|spicy|sichuan|épicé|epice|curry rouge|kung pao|basilic thä?i~i';
 
+/*
+ * Vegetarisch-Kennzeichnung. In WooCommerce steckt nur ein Teil der
+ * vegetarischen Gerichte in der Kategorie „Végétarien“. Zusätzlich gilt:
+ *  – der Name sagt es ausdrücklich (California Végétarien, Vége King roll …)
+ *  – der Name nennt nur pflanzliche Zutaten oder Käse (Maki Avocat cheese,
+ *    Gyoza aux légumes, Edamame) und nichts aus VEG_NEIN.
+ * VEG_NEIN schliesst auch aus, was oft versteckt Fisch oder Fleisch enthält
+ * (Currypaste, Miso-Brühe, Tempura) oder dessen Füllung der Name nicht nennt
+ * (Spezialrollen, Menüs, Platten). Im Zweifel bleibt ein Gericht unmarkiert.
+ */
+const VEG_JA_RE = '~(*UTF)v[ée]g[ée]tarien|\\bv[ée]g[ée]\\b|vegan~i';
+const VEG_ZUTAT_RE = '~(*UTF)avocat|concombre|mangue|l[ée]gume|edamame|banane|fromage|cheese~i';
+const VEG_NEIN_RE = '~(*UTF)saumon|thon|crevette|scampi|poulet|b(œ|oe)uf|canard|porc|anguille|surimi|crabe|'
+    . 'poisson|calamar|seiche|grenouille|tempura|miso|curry|thä?i|sp[ée]cial|menu|plateau|sashimi|chirashi~i';
+
+function istVegetarisch(string $name, array $cats): bool
+{
+    if (in_array('vegetarien', $cats, true)) {
+        return true;
+    }
+    if (preg_match(VEG_JA_RE, $name) === 1) {
+        return true;
+    }
+    return preg_match(VEG_ZUTAT_RE, $name) === 1 && preg_match(VEG_NEIN_RE, $name) !== 1;
+}
+
 const LANGS = ['de', 'en', 'nl'];
 
 /* ==================================================================
@@ -865,7 +891,7 @@ function abgleichen(array &$unbekannt): ?string
             'image' => firstTruthy($p['images'][0]['src'] ?? ''),
             'thumb' => firstTruthy($p['images'][0]['thumbnail'] ?? ''),
             'cats' => $cats,
-            'veg' => in_array('vegetarien', $cats, true),
+            'veg' => istVegetarisch($fullTitle, $cats),
             'spicy' => preg_match(SPICY_RE, $fullTitle) === 1,
             'popular' => $isPopular($p, $code),
             'inStock' => ($p['is_in_stock'] ?? null) !== false,

@@ -3,8 +3,8 @@
    Header, mobile Navigation, Sprachumschalter, Öffnungszeiten.
    ================================================================== */
 
-import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261205g';
-import { injectSprite } from './icons.js?v=20261205g';
+import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261205h';
+import { injectSprite } from './icons.js?v=20261205h';
 
 /* ------------------------------------------------------------------
    Stammdaten des Restaurants

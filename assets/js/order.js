@@ -969,14 +969,15 @@ function wireEvents() {
     search.focus();
   });
 
-  // Filter
+  // Filter: immer nur einer aktiv. Kombiniert ergäben „Beliebt“ und
+  // „Vegetarisch“ eine leere Karte, das sah wie ein Fehler aus.
   $$('[data-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {
       const key = chip.dataset.filter;
       const on = !state.filters.has(key);
+      state.filters.clear();
       if (on) state.filters.add(key);
-      else state.filters.delete(key);
-      chip.setAttribute('aria-pressed', String(on));
+      $$('[data-filter]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip && on)));
       renderMenu();
     });
   });

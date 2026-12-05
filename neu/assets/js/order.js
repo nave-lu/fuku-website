@@ -2,10 +2,10 @@
    Bestellseite – Speisekarte, Filter, Warenkorb und Checkout
    ================================================================== */
 
-import { boot, formatPrice, RESTAURANT } from './app.js?v=20261205g';
-import { t, onLangChange, apply, ALLERGENS, getLang } from './i18n.js?v=20261205g';
-import { icon, emoji } from './icons.js?v=20261205g';
-import { loadMenu, flatten, normalize, dishName, dishShort } from './menu-data.js?v=20261205g';
+import { boot, formatPrice, RESTAURANT } from './app.js?v=20261205h';
+import { t, onLangChange, apply, ALLERGENS, getLang } from './i18n.js?v=20261205h';
+import { icon, emoji } from './icons.js?v=20261205h';
+import { loadMenu, flatten, normalize, dishName, dishShort } from './menu-data.js?v=20261205h';
 
 boot();
 
@@ -969,14 +969,15 @@ function wireEvents() {
     search.focus();
   });
 
-  // Filter
+  // Filter: immer nur einer aktiv. Kombiniert ergäben „Beliebt“ und
+  // „Vegetarisch“ eine leere Karte, das sah wie ein Fehler aus.
   $$('[data-filter]').forEach((chip) => {
     chip.addEventListener('click', () => {
       const key = chip.dataset.filter;
       const on = !state.filters.has(key);
+      state.filters.clear();
       if (on) state.filters.add(key);
-      else state.filters.delete(key);
-      chip.setAttribute('aria-pressed', String(on));
+      $$('[data-filter]').forEach((c) => c.setAttribute('aria-pressed', String(c === chip && on)));
       renderMenu();
     });
   });
