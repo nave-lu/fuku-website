@@ -314,10 +314,14 @@ Diese Angaben liessen sich aus der alten Website nicht ermitteln:
    Eintragen in `assets/js/app.js` bei `RESTAURANT.phone`. Der Kontaktblock
    erscheint dann automatisch auf allen Seiten.
 
-2. **Impressumsangaben** – in `kontakt.html` unter `#impressum`. In Luxemburg
-   verpflichtend: Betreibergesellschaft und Rechtsform, vertretungsberechtigte
-   Person, RCS-Nummer, Umsatzsteuer-Identifikationsnummer und die
-   Betriebsgenehmigung (*autorisation d'établissement*).
+2. **Impressumsangaben** – in `neu/impressum.html` (und `kontakt.html` unter
+   `#impressum`). Eingetragen sind Betreibergesellschaft DA Qiang Sàrl und
+   RCS Luxembourg B266500 (aus öffentlichen Registerdaten, gleiche Adresse,
+   Restaurantbetrieb seit 2022); vom Geschäftsführer bestätigen lassen.
+   Es fehlt noch die Umsatzsteuer-Identifikationsnummer (LU + 8 Ziffern,
+   steht auf jeder Rechnung); die Stelle ist im HTML als TODO markiert.
+   Den Namen des Geschäftsführers verlangt das luxemburgische Recht im
+   Impressum nicht, er steht deshalb nicht dort.
 
 3. **Mittagsmenüs im Backend aufräumen.** Beide Menüs sind online bestellbar:
    Beim warmen Menü wählt der Gast Vorspeise und Hauptgericht, beim
