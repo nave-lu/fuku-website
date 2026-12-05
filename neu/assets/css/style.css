@@ -2223,6 +2223,14 @@ body::after {
   overflow-wrap: anywhere;
 }
 
+.legal code {
+  font-size: 0.88em;
+  padding: 0.05em 0.35em;
+  border-radius: var(--r-xs);
+  background: var(--paper-warm);
+  overflow-wrap: anywhere;
+}
+
 .legal__meta {
   color: var(--muted);
   font-size: var(--step--1);
