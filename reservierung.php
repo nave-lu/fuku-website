@@ -182,6 +182,28 @@ function sendeMail(string $an, string $betreff, string $text, string $antwortAn 
     );
 }
 
+/** Datum so, wie man es in der Sprache des Gastes schreibt. */
+function datumFuer(DateTimeImmutable $termin, string $sprache): string
+{
+    $tage = [
+        'de' => ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+        'fr' => ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
+        'en' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        'nl' => ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'],
+    ];
+    $monate = [
+        'de' => ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+        'fr' => ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
+        'en' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+        'nl' => ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+    ];
+    $sprache = isset($tage[$sprache]) ? $sprache : 'de';
+    $tag = $tage[$sprache][(int) $termin->format('w')];
+    $rest = $termin->format('j') . ($sprache === 'de' ? '. ' : ' ') . $monate[$sprache][(int) $termin->format('n') - 1] . ' ' . $termin->format('Y');
+    // Komma nach dem Wochentag nur im Deutschen und Englischen üblich
+    return in_array($sprache, ['de', 'en'], true) ? $tag . ', ' . $rest : $tag . ' ' . $rest;
+}
+
 /** Für HTML-Mails und die Antwortseite. */
 function h(string $wert): string
 {
@@ -366,16 +388,10 @@ if (!$passt) {
    E-Mails zusammenstellen
    ===================================================================== */
 
-$wochentage = [
-    'de' => ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-    'fr' => ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-    'en' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    'nl' => ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'],
-];
-
-$tagName    = $wochentage[$sprache][$wochentag];
-$datumLang  = $tagName . ', ' . $termin->format('d.m.Y');
-$datumTeam  = $wochentage['de'][$wochentag] . ', ' . $termin->format('d.m.Y');
+$datumLang  = datumFuer($termin, $sprache);
+// Die Mail ans Restaurant ist auf Englisch (Wunsch des Restaurants).
+$datumTeam  = $termin->format('l, j F Y');
+$spracheTeam = ['de' => 'German', 'fr' => 'French', 'en' => 'English', 'nl' => 'Dutch'][$sprache];
 do {
     $referenz = strtoupper(bin2hex(random_bytes(3)));
 } while (file_exists(ANFRAGEN_VERZEICHNIS . '/' . $referenz . '.json'));
@@ -388,29 +404,31 @@ $link = BASIS_URL . '/reservierung.php?r=' . $referenz . '&t=' . $schluessel;
 $linkJa = $link . '&a=ja';
 $linkNein = $link . '&a=nein';
 
-$betreffTeam = sprintf('Reservierung %s · %s Uhr · %d Pers. (%s)', $termin->format('d.m.Y'), $uhrzeit, $personen, $referenz);
+$hinweisTeam = $hinweis !== '' ? $hinweis : '–';
+
+$betreffTeam = sprintf('Reservation %s · %s · %d %s (%s)', $termin->format('D j M'), $uhrzeit, $personen, $personen === 1 ? 'guest' : 'guests', $referenz);
 
 $textTeam = <<<TEXT
-Neue Tischreservierung über die Website
+New table reservation from the website
 
-Referenz:   {$referenz}
-Datum:      {$datumTeam}
-Uhrzeit:    {$uhrzeit} Uhr
-Personen:   {$personen}
+Reference:  {$referenz}
+Date:       {$datumTeam}
+Time:       {$uhrzeit}
+Guests:     {$personen}
 
 Name:       {$name}
-E-Mail:     {$email}
-Telefon:    {$telefon}
-Sprache:    {$sprache}
+Email:      {$email}
+Phone:      {$telefon}
+Language:   {$spracheTeam}
 
-Anmerkung:
-{$hinweis}
+Note:
+{$hinweisTeam}
 
-Bestätigen: {$linkJa}
-Ablehnen:   {$linkNein}
+Confirm:    {$linkJa}
+Decline:    {$linkNein}
 
-Der Gast bekommt dann automatisch eine E-Mail in seiner Sprache.
-Oder einfach auf diese Mail antworten – sie geht direkt an den Gast.
+The guest then automatically receives an email in their language ({$spracheTeam}).
+Or simply reply to this email – it goes straight to the guest.
 TEXT;
 
 $zeile = static function (string $titel, string $wert): string {
@@ -421,22 +439,22 @@ $knopf = static function (string $url, string $text, string $farbe): string {
     return '<a href="' . h($url) . '" style="display:inline-block;margin:0 8px 8px 0;padding:13px 26px;border-radius:999px;'
         . 'background:' . $farbe . ';color:#ffffff;font-weight:bold;font-size:16px;text-decoration:none">' . h($text) . '</a>';
 };
-$htmlTeam = '<!doctype html><html lang="de"><body style="margin:0;padding:24px;background:#fbf8f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#17110e">'
+$htmlTeam = '<!doctype html><html lang="en"><body style="margin:0;padding:24px;background:#fbf8f4;font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:15px;line-height:1.5;color:#17110e">'
     . '<div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #ece2d5;border-radius:16px;padding:24px">'
-    . '<p style="margin:0 0 4px;color:#d8412a;font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">Neue Tischreservierung</p>'
-    . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">' . h($datumTeam) . ' · ' . h($uhrzeit) . ' Uhr · ' . $personen . ' Pers.</h1>'
+    . '<p style="margin:0 0 4px;color:#d8412a;font-size:13px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase">New table reservation</p>'
+    . '<h1 style="margin:0 0 16px;font-size:22px;line-height:1.3">' . h($datumTeam) . ' · ' . h($uhrzeit) . ' · ' . $personen . ($personen === 1 ? ' guest' : ' guests') . '</h1>'
     . '<table role="presentation" style="border-collapse:collapse;margin:0 0 20px">'
     . $zeile('Name', h($name))
-    . $zeile('Telefon', '<a href="tel:' . h(preg_replace('/[^+\d]/', '', $telefon) ?? '') . '" style="color:#ae2f1c">' . h($telefon) . '</a>')
-    . $zeile('E-Mail', '<a href="mailto:' . h($email) . '" style="color:#ae2f1c">' . h($email) . '</a>')
-    . $zeile('Sprache', h(strtoupper($sprache)))
-    . ($hinweis !== '' ? $zeile('Anmerkung', nl2br(h($hinweis))) : '')
-    . $zeile('Referenz', h($referenz))
+    . $zeile('Phone', '<a href="tel:' . h(preg_replace('/[^+\d]/', '', $telefon) ?? '') . '" style="color:#ae2f1c">' . h($telefon) . '</a>')
+    . $zeile('Email', '<a href="mailto:' . h($email) . '" style="color:#ae2f1c">' . h($email) . '</a>')
+    . $zeile('Language', h($spracheTeam))
+    . ($hinweis !== '' ? $zeile('Note', nl2br(h($hinweis))) : '')
+    . $zeile('Reference', h($referenz))
     . '</table>'
-    . $knopf($linkJa, 'Bestätigen', '#2f7a53')
-    . $knopf($linkNein, 'Ablehnen', '#ae2f1c')
-    . '<p style="margin:12px 0 0;color:#7d6e65;font-size:13px">Der Gast bekommt danach automatisch eine E-Mail in seiner Sprache. '
-    . 'Oder einfach auf diese Mail antworten – sie geht direkt an den Gast.</p>'
+    . $knopf($linkJa, 'Confirm', '#2f7a53')
+    . $knopf($linkNein, 'Decline', '#ae2f1c')
+    . '<p style="margin:12px 0 0;color:#7d6e65;font-size:13px">The guest then automatically receives an email in their language (' . h($spracheTeam) . '). '
+    . 'Or simply reply to this email – it goes straight to the guest.</p>'
     . '</div></body></html>';
 
 /* --- Eingangsbestätigung an den Gast -------------------------------- */

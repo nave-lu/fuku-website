@@ -225,7 +225,11 @@ Formular Zeiten anbieten, die der Server anschliessend ablehnt.
 
 ### Bestätigen oder ablehnen
 
-Die Mail ans Restaurant hat zwei Knöpfe, **Bestätigen** und **Ablehnen**.
+Die Mail ans Restaurant und die Seite dahinter sind auf **Englisch**
+(Wunsch des Restaurants), alle Mails an den Gast in dessen Sprache
+(DE, FR, EN, NL – die Sprache, in der er die Website benutzt hat).
+
+Die Mail ans Restaurant hat zwei Knöpfe, **Confirm** und **Decline**.
 Sie öffnen eine kleine Seite mit allen Angaben und einem Feld für eine
 freiwillige Nachricht an den Gast („Leider ausgebucht – 19:30 wäre frei“).
 Erst der Knopf auf dieser Seite entscheidet: Manche Mailprogramme rufen

@@ -35,7 +35,7 @@ function seite(string $titel, string $inhalt, int $status = 200): void
         header('X-Content-Type-Options: nosniff');
         header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'");
     }
-    echo '<!doctype html><html lang="de"><head><meta charset="utf-8">'
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow">'
         . '<title>' . h($titel) . ' · Restaurant Fuku</title><style>'
@@ -58,7 +58,7 @@ function seite(string $titel, string $inhalt, int $status = 200): void
 
 function fehlerseite(string $text, int $status): void
 {
-    seite('Link ungültig', '<p class="kicker">Reservierung</p><h1>Das hat nicht geklappt</h1><p>' . h($text) . '</p>', $status);
+    seite('Invalid link', '<p class="kicker">Reservation</p><h1>Something went wrong</h1><p>' . h($text) . '</p>', $status);
 }
 
 /* =====================================================================
@@ -72,61 +72,56 @@ $referenz = is_string($quelle['r'] ?? null) ? strtoupper($quelle['r']) : '';
 $schluessel = is_string($quelle['t'] ?? null) ? $quelle['t'] : '';
 
 if (preg_match('/^[0-9A-F]{6}$/', $referenz) !== 1 || preg_match('/^[0-9a-f]{32}$/', $schluessel) !== 1) {
-    fehlerseite('Dieser Link ist unvollständig. Bitte den Knopf direkt aus der E-Mail verwenden.', 404);
+    fehlerseite('This link is incomplete. Please use the button in the email.', 404);
 }
 
 $datei = ANFRAGEN_VERZEICHNIS . '/' . $referenz . '.json';
 $zeiger = is_file($datei) ? @fopen($datei, 'r+') : false;
 if (!$zeiger || !flock($zeiger, LOCK_EX)) {
-    fehlerseite('Diese Reservierung gibt es nicht (mehr).', 404);
+    fehlerseite('This reservation does not exist (any more).', 404);
 }
 
 $anfrage = json_decode((string) stream_get_contents($zeiger), true);
 if (!is_array($anfrage) || !hash_equals((string) ($anfrage['schluessel'] ?? ''), hash('sha256', $schluessel))) {
-    fehlerseite('Diese Reservierung gibt es nicht (mehr).', 404);
+    fehlerseite('This reservation does not exist (any more).', 404);
 }
 
 $zone = new DateTimeZone(ZEITZONE);
 $termin = DateTimeImmutable::createFromFormat('Y-m-d H:i', $anfrage['datum'] . ' ' . $anfrage['uhrzeit'], $zone);
 $jetzt = new DateTimeImmutable('now', $zone);
 
-$wochentage = [
-    'de' => ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-    'fr' => ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-    'en' => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-    'nl' => ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'],
-];
-$sprache = isset($wochentage[$anfrage['sprache'] ?? '']) ? $anfrage['sprache'] : 'de';
-$tag = (int) $termin->format('w');
-$datumDe = $wochentage['de'][$tag] . ', ' . $termin->format('d.m.Y');
-$datumGast = $wochentage[$sprache][$tag] . ', ' . $termin->format('d.m.Y');
+$sprache = in_array($anfrage['sprache'] ?? '', ['de', 'fr', 'en', 'nl'], true) ? $anfrage['sprache'] : 'de';
+// Diese Seite ist fürs Restaurant und daher auf Englisch, die Mail an den Gast in seiner Sprache.
+$datumTeam = $termin->format('l, j F Y');
+$spracheTeam = ['de' => 'German', 'fr' => 'French', 'en' => 'English', 'nl' => 'Dutch'][$sprache];
+$datumGast = datumFuer($termin, $sprache);
 
 $details = '<table>'
     . '<tr><td>Name</td><td>' . h($anfrage['name']) . '</td></tr>'
-    . '<tr><td>Telefon</td><td><a href="tel:' . h(preg_replace('/[^+\d]/', '', $anfrage['telefon']) ?? '') . '">' . h($anfrage['telefon']) . '</a></td></tr>'
-    . '<tr><td>E-Mail</td><td>' . h($anfrage['email']) . '</td></tr>'
-    . ($anfrage['hinweis'] !== '' ? '<tr><td>Anmerkung</td><td>' . nl2br(h($anfrage['hinweis'])) . '</td></tr>' : '')
-    . '<tr><td>Sprache</td><td>' . h(strtoupper($sprache)) . '</td></tr>'
-    . '<tr><td>Referenz</td><td>' . h($referenz) . '</td></tr>'
+    . '<tr><td>Phone</td><td><a href="tel:' . h(preg_replace('/[^+\d]/', '', $anfrage['telefon']) ?? '') . '">' . h($anfrage['telefon']) . '</a></td></tr>'
+    . '<tr><td>Email</td><td>' . h($anfrage['email']) . '</td></tr>'
+    . ($anfrage['hinweis'] !== '' ? '<tr><td>Note</td><td>' . nl2br(h($anfrage['hinweis'])) . '</td></tr>' : '')
+    . '<tr><td>Language</td><td>' . h($spracheTeam) . '</td></tr>'
+    . '<tr><td>Reference</td><td>' . h($referenz) . '</td></tr>'
     . '</table>';
-$kopf = '<p class="kicker">Reservierung</p><h1>' . h($datumDe) . ' · ' . h($anfrage['uhrzeit']) . ' Uhr · '
-    . (int) $anfrage['personen'] . ' Pers.</h1>';
+$kopf = '<p class="kicker">Reservation</p><h1>' . h($datumTeam) . ' · ' . h($anfrage['uhrzeit']) . ' · '
+    . (int) $anfrage['personen'] . ((int) $anfrage['personen'] === 1 ? ' guest' : ' guests') . '</h1>';
 
 /* --- Schon entschieden? --- */
 
 if (($anfrage['status'] ?? 'offen') !== 'offen') {
     $ja = $anfrage['status'] === 'bestaetigt';
     seite(
-        'Schon erledigt',
+        'Already done',
         $kopf . '<p class="status status--' . ($ja ? 'ja' : 'nein') . '">'
-            . ($ja ? 'Bestätigt' : 'Abgelehnt') . ' am ' . h((string) ($anfrage['entschieden'] ?? '')) . '. '
-            . 'Der Gast hat seine E-Mail bekommen.</p>' . $details
-            . '<p class="hinweis">Etwas geändert? Bitte den Gast direkt anrufen oder ihm schreiben.</p>'
+            . ($ja ? 'Confirmed' : 'Declined') . ' on ' . h((string) ($anfrage['entschieden'] ?? '')) . '. '
+            . 'The guest has received their email.</p>' . $details
+            . '<p class="hinweis">Need to change something? Please call or email the guest directly.</p>'
     );
 }
 
 if ($termin < $jetzt) {
-    seite('Vorbei', $kopf . '<p class="status status--info">Der Termin ist schon vorbei.</p>' . $details);
+    seite('Past', $kopf . '<p class="status status--info">This reservation is already in the past.</p>' . $details);
 }
 
 /* =====================================================================
@@ -136,19 +131,20 @@ if ($termin < $jetzt) {
 if (!$post) {
     $wahl = ($_GET['a'] ?? '') === 'nein' ? 'nein' : 'ja';
     seite(
-        $wahl === 'ja' ? 'Bestätigen' : 'Ablehnen',
+        $wahl === 'ja' ? 'Confirm' : 'Decline',
         $kopf . $details
             . '<form method="post" action="reservierung.php?r=' . h($referenz) . '">'
             . '<input type="hidden" name="r" value="' . h($referenz) . '">'
             . '<input type="hidden" name="t" value="' . h($schluessel) . '">'
-            . '<label for="nachricht">Nachricht an den Gast (freiwillig)</label>'
+            . '<label for="nachricht">Message to the guest (optional)</label>'
             . '<textarea id="nachricht" name="nachricht" maxlength="1000" placeholder="'
-            . ($wahl === 'ja' ? 'z. B. Wir haben Ihnen einen Tisch am Fenster reserviert.' : 'z. B. Leider ausgebucht – um 19:30 Uhr wäre noch ein Tisch frei.')
+            . ($wahl === 'ja' ? 'e.g. We have reserved a table by the window for you.' : 'e.g. Sorry, we are fully booked – a table is free at 19:30.')
             . '"></textarea>'
-            . '<p class="hinweis">Der Gast bekommt sofort eine E-Mail in seiner Sprache. Die Nachricht wird so mitgeschickt, wie sie hier steht.</p>'
+            . '<p class="hinweis">The guest immediately receives an email in their language (' . h($spracheTeam) . '). '
+            . 'Your message is added exactly as written – best in the guest’s language or in English.</p>'
             . '<div class="knoepfe">'
-            . '<button class="ja' . ($wahl === 'ja' ? '' : ' leise') . '" name="aktion" value="ja">Reservierung bestätigen</button>'
-            . '<button class="nein' . ($wahl === 'nein' ? '' : ' leise') . '" name="aktion" value="nein">Reservierung ablehnen</button>'
+            . '<button class="ja' . ($wahl === 'ja' ? '' : ' leise') . '" name="aktion" value="ja">Confirm reservation</button>'
+            . '<button class="nein' . ($wahl === 'nein' ? '' : ' leise') . '" name="aktion" value="nein">Decline reservation</button>'
             . '</div></form>'
     );
 }
@@ -159,7 +155,7 @@ if (!$post) {
 
 $aktion = ($_POST['aktion'] ?? '') === 'nein' ? 'nein' : (($_POST['aktion'] ?? '') === 'ja' ? 'ja' : '');
 if ($aktion === '') {
-    fehlerseite('Bitte einen der beiden Knöpfe verwenden.', 400);
+    fehlerseite('Please use one of the two buttons.', 400);
 }
 
 $nachricht = is_string($_POST['nachricht'] ?? null) ? $_POST['nachricht'] : '';
@@ -250,15 +246,15 @@ if (!sendeMail($anfrage['email'], $betreff, $text, EMPFAENGER)) {
     flock($zeiger, LOCK_UN);
     fclose($zeiger);
     seite(
-        'Nicht verschickt',
-        $kopf . '<p class="status status--nein">Die E-Mail an den Gast konnte nicht verschickt werden. '
-            . 'Bitte gleich noch einmal versuchen oder den Gast anrufen.</p>' . $details,
+        'Not sent',
+        $kopf . '<p class="status status--nein">The email to the guest could not be sent. '
+            . 'Please try again in a moment or call the guest.</p>' . $details,
         502
     );
 }
 
 $anfrage['status'] = $aktion === 'ja' ? 'bestaetigt' : 'abgelehnt';
-$anfrage['entschieden'] = $jetzt->format('d.m.Y \u\m H:i');
+$anfrage['entschieden'] = $jetzt->format('j M Y \a\t H:i');
 $anfrage['nachricht'] = $nachricht;
 
 ftruncate($zeiger, 0);
@@ -269,8 +265,8 @@ flock($zeiger, LOCK_UN);
 fclose($zeiger);
 
 seite(
-    $aktion === 'ja' ? 'Bestätigt' : 'Abgelehnt',
+    $aktion === 'ja' ? 'Confirmed' : 'Declined',
     $kopf . '<p class="status status--' . $aktion . '">'
-        . ($aktion === 'ja' ? 'Bestätigt.' : 'Abgelehnt.') . ' ' . h($name) . ' hat soeben eine E-Mail bekommen.</p>'
+        . ($aktion === 'ja' ? 'Confirmed.' : 'Declined.') . ' ' . h($name) . ' has just received an email.</p>'
         . $details
 );
