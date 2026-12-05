@@ -76,6 +76,12 @@ const DICT = {
     'cat.entrees': 'Vorspeisen',
     'cat.riz': 'Reis & Nudeln',
     'cat.soupes': 'Suppen & Salate',
+    'cat.sushi.sub': 'Nigiri · Maki · Rolls · Platten',
+    'cat.chauds.sub': 'Hähnchen · Rind · Ente · Scampi',
+    'cat.thai.sub': 'Basilikum · Rotes Curry',
+    'cat.entrees.sub': 'Gyoza · Frühlingsrollen · Tempura',
+    'cat.riz.sub': 'Udon · Nudeln · Reisnudeln',
+    'cat.soupes.sub': 'Miso · Peking-Suppe · Wakame',
 
     'home.story.eyebrow': 
       'Über uns',
@@ -346,6 +352,12 @@ const DICT = {
     'cat.entrees': 'Entrées',
     'cat.riz': 'Riz & nouilles',
     'cat.soupes': 'Soupes & salades',
+    'cat.sushi.sub': 'Nigiri · Maki · Rolls · Plateaux',
+    'cat.chauds.sub': 'Poulet · Bœuf · Canard · Scampis',
+    'cat.thai.sub': 'Basilic · Curry rouge',
+    'cat.entrees.sub': 'Gyoza · Nems · Tempura',
+    'cat.riz.sub': 'Udon · Nouilles · Vermicelles',
+    'cat.soupes.sub': 'Miso · Pékinois · Wakamé',
 
     'home.story.eyebrow': 
       'À propos',
@@ -619,6 +631,12 @@ const DICT = {
     'cat.entrees': 'Starters',
     'cat.riz': 'Rice & noodles',
     'cat.soupes': 'Soups & salads',
+    'cat.sushi.sub': 'Nigiri · Maki · Rolls · Platters',
+    'cat.chauds.sub': 'Chicken · Beef · Duck · Scampi',
+    'cat.thai.sub': 'Basil · Red curry',
+    'cat.entrees.sub': 'Gyoza · Spring rolls · Tempura',
+    'cat.riz.sub': 'Udon · Noodles · Rice noodles',
+    'cat.soupes.sub': 'Miso · Peking soup · Wakame',
 
     'home.story.eyebrow': 
       'About us',
@@ -890,6 +908,12 @@ const DICT = {
     'cat.entrees': 'Voorgerechten',
     'cat.riz': 'Rijst & noedels',
     'cat.soupes': 'Soepen & salades',
+    'cat.sushi.sub': 'Nigiri · Maki · Rolls · Plateaus',
+    'cat.chauds.sub': 'Kip · Rund · Eend · Scampi',
+    'cat.thai.sub': 'Basilicum · Rode curry',
+    'cat.entrees.sub': 'Gyoza · Loempia’s · Tempura',
+    'cat.riz.sub': 'Udon · Noedels · Rijstnoedels',
+    'cat.soupes.sub': 'Miso · Pekingsoep · Wakame',
 
     'home.story.eyebrow': 
       'Over ons',
