@@ -88,7 +88,7 @@ tls_host_override $MX
 port 25
 auth off
 tls_starttls on
-from noreply@fuku.lu"
+from info@fuku.lu"
     VERSAND="direkt an $MX"
   fi
   cat > "$DIR/msmtprc" <<RC

@@ -262,9 +262,11 @@ Ohne CAPTCHA, damit niemand Bilderrätsel lösen muss:
 
 - **PHP muss auf dem Server laufen.** Bei WordPress ist das gegeben; lokal
   mit `python3 -m http.server` funktioniert die Reservierung nicht.
-- **`ABSENDER` in `reservierung.php`** steht auf `noreply@fuku.lu`. Die
-  Adresse muss zur Domain gehören, sonst stufen Mailanbieter die Nachrichten
-  als Spam ein.
+- **`ABSENDER` in `reservierung.php`** steht auf `info@fuku.lu`. Das muss
+  ein bestehendes Postfach in hPanel sein: Hostinger verschickt über PHP nur
+  mit Absendern, die es als Postfach gibt. Am zuverlässigsten (mit DKIM
+  signiert) geht es, wenn WordPress per SMTP über dieses Postfach verschickt,
+  z. B. mit dem Plugin „WP Mail SMTP“ – das hilft auch den WooCommerce-Mails.
 - **Ordner `_reservierungen/` muss gesperrt sein.** Die mitgelieferte
   `.htaccess` erledigt das auf Apache und LiteSpeed. Auf einem Nginx-Server
   muss die Sperre von Hand eingetragen werden – dort liegen personenbezogene

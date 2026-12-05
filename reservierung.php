@@ -33,8 +33,12 @@ ini_set('display_errors', '0');
  */
 define('EMPFAENGER', getenv('FUKU_TEST_EMPFAENGER') ?: 'info@fuku.lu');
 
-/** Absenderadresse. Muss zur Domain gehören, sonst landen Mails im Spam. */
-const ABSENDER = 'noreply@fuku.lu';
+/**
+ * Absenderadresse. Muss ein bestehendes Postfach der Domain sein: Hostinger
+ * verschickt sonst nicht, und fremde Adressen landen im Spam. info@fuku.lu
+ * gibt es schon, und Antworten von Gästen kommen dort direkt an.
+ */
+const ABSENDER = 'info@fuku.lu';
 
 const RESTAURANT_NAME = 'Restaurant Fuku';
 const ZEITZONE = 'Europe/Luxembourg';
