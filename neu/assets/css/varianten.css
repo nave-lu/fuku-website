@@ -251,7 +251,7 @@
 /* ---------- Umschalter (nur Vorschau) ---------- */
 .hv-switch {
   position: fixed;
-  z-index: 120;
+  z-index: 110;
   left: 50%;
   bottom: calc(1rem + env(safe-area-inset-bottom));
   translate: -50% 0;

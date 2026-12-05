@@ -707,9 +707,12 @@ p {
   inset: 0;
   z-index: 120;
   background: var(--paper);
-  padding: 1.25rem var(--gutter) 2rem;
+  /* oben kein Abstand: Logo und X stehen genau dort, wo Logo und Menüknopf
+     in der Kopfleiste stehen, nichts springt beim Öffnen */
+  padding: 0 var(--gutter) max(1.5rem, env(safe-area-inset-bottom));
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
   opacity: 0;
   visibility: hidden;
   translate: 0 -12px;
@@ -726,8 +729,9 @@ p {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex: none;
   height: var(--header-h);
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
 }
 
 .mobile-nav__links {
@@ -747,7 +751,6 @@ p {
 .mobile-nav__links a:hover,
 .mobile-nav__links a[aria-current='page'] {
   color: var(--brand);
-  padding-left: 0.5rem;
 }
 
 .mobile-nav__foot {
@@ -2104,10 +2107,40 @@ body::after {
   }
 }
 
-/* Sprachauswahl im mobilen Menü braucht eine daumengerechte Höhe */
+/* Sprachauswahl im mobilen Menü: vier gleich breite Felder (2 × 2),
+   daumengerecht hoch */
+.mobile-nav__foot .filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+/* eigene Regeln, weil .chip sonst nur in order.css (Bestellseite) steht */
 .mobile-nav__foot .chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
-  padding-inline: 1rem;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-full);
+  background: var(--surface);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--ink-soft);
+  text-align: center;
+  white-space: nowrap;
+  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease);
+}
+
+.mobile-nav__foot .chip:hover {
+  border-color: var(--ink);
+}
+
+.mobile-nav__foot .chip[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
 }
 
 /* ------------------------------------------------------------------

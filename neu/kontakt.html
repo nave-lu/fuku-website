@@ -22,7 +22,7 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/shippori-mincho-b1-500-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/zen-kaku-gothic-new-400-latin.woff2" crossorigin />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261205f" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261205g" />
   </head>
 
   <body data-page="contact">
@@ -73,9 +73,12 @@
     <!-- ======================= Mobile Navigation ====================== -->
     <div class="mobile-nav" data-open="false">
       <div class="mobile-nav__top">
-        <a class="brand" href="index.html">
+        <a class="brand" href="index.html" aria-label="Restaurant Fuku – Startseite">
           <img src="assets/img/logo.png" alt="" width="34" height="37" />
-          <span class="brand__name">Fuku</span>
+          <span>
+            <span class="brand__name">Fuku</span>
+            <span class="brand__sub">Vianden</span>
+          </span>
         </a>
         <button class="icon-btn" type="button" data-nav-close data-i18n-attr="aria-label:nav.close">
           <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
@@ -298,6 +301,6 @@
       </div>
     </footer>
 
-    <script type="module" src="assets/js/contact.js?v=20261205f"></script>
+    <script type="module" src="assets/js/contact.js?v=20261205g"></script>
   </body>
 </html>
