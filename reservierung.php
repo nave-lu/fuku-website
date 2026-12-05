@@ -15,6 +15,11 @@
 
 declare(strict_types=1);
 
+// Warnungen und Hinweise nie in die Antwort schreiben: Sie stünden vor dem
+// JSON, der Browser könnte die Antwort nicht lesen und der Gast sähe einen
+// Fehler, obwohl alles gespeichert wurde. Ins Fehlerprotokoll gehen sie weiter.
+ini_set('display_errors', '0');
+
 /* =====================================================================
    Einstellungen
    ===================================================================== */
@@ -423,7 +428,7 @@ $neu      = !file_exists($logDatei);
 if ($zeiger = @fopen($logDatei, 'a')) {
     if (flock($zeiger, LOCK_EX)) {
         if ($neu) {
-            fputcsv($zeiger, ['Eingang', 'Referenz', 'Datum', 'Uhrzeit', 'Personen', 'Name', 'E-Mail', 'Telefon', 'Sprache', 'Anmerkung']);
+            fputcsv($zeiger, ['Eingang', 'Referenz', 'Datum', 'Uhrzeit', 'Personen', 'Name', 'E-Mail', 'Telefon', 'Sprache', 'Anmerkung'], ',', '"', '');
         }
         fputcsv($zeiger, [
             $jetzt->format('Y-m-d H:i:s'),
@@ -436,7 +441,7 @@ if ($zeiger = @fopen($logDatei, 'a')) {
             $telefon,
             $sprache,
             $hinweis,
-        ]);
+        ], ',', '"', '');
         flock($zeiger, LOCK_UN);
     }
     fclose($zeiger);

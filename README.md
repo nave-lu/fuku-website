@@ -16,6 +16,7 @@ reservieren.html    Tischreservierung
 kontakt.html        Kontakt, Anfahrt, Impressum, Datenschutz
 
 reservierung.php    Server-Endpunkt für Reservierungen
+menu-abgleich.php   Speisekarte aus WooCommerce abgleichen (Cronjob auf dem Server)
 _reservierungen/    Sicherungskopien der Reservierungen (nicht öffentlich)
 
 assets/css/         style.css (global) · order.css (Bestellseite)
@@ -25,9 +26,11 @@ assets/fonts/       Selbstgehostete Schriften (Inter, Instrument Serif)
 assets/img/         Logo, Kartenbild, QR-Codes
 
 data/menu.json      Erzeugte Speisekarte – nicht von Hand bearbeiten
-tools/              sync-menu.mjs · dish-i18n.mjs · check-i18n.mjs
-                    check-config.mjs · make-map.py · make-qr.py
-                    dev-server.py
+tools/              check-i18n.mjs · check-config.mjs · make-map.py
+                    make-qr.py · dev-server.py · paket.sh (Upload-ZIP)
+
+neu/                Neues Design (Arbeitskopie, kommt beim Livegang
+                    per tools/paket.sh neu ins Hauptverzeichnis)
 
 .htaccess           Header, saubere URLs und WordPress-Regeln (Apache/LiteSpeed)
 _headers            Dasselbe für Netlify / Cloudflare Pages
@@ -38,19 +41,21 @@ _headers            Dasselbe für Netlify / Cloudflare Pages
 ## Speisekarte aktualisieren
 
 Gerichte, Preise, Fotos und das Mittagsmenü werden weiterhin **im
-WordPress-Backend** gepflegt. Die Website übernimmt Änderungen von selbst:
-Die GitHub-Aktion `.github/workflows/speisekarte.yml` gleicht alle 30 Minuten
-mit WooCommerce ab und veröffentlicht die neue Karte, wenn sich etwas
-geändert hat. Sofort abgleichen: auf GitHub unter **Actions → „Speisekarte
-abgleichen“ → Run workflow**. Von Hand geht es weiterhin mit:
+WordPress-Backend** gepflegt. Die Website übernimmt Änderungen von selbst,
+und zwar vollständig auf dem Server von fuku.lu, ohne GitHub oder andere
+fremde Dienste:
 
-```bash
-node tools/sync-menu.mjs
-```
+- **Automatisch:** Cronjob in Hostinger (hPanel → Erweitert → Cron-Jobs),
+  Typ **PHP**, Befehl `public_html/menu-abgleich.php`, alle 15 Minuten.
+- **Sofort:** nach einer Änderung in WooCommerce `https://fuku.lu/menu-abgleich.php`
+  im Browser öffnen. Die Seite meldet, ob sich etwas geändert hat. Zum Schutz
+  des Servers geht das höchstens alle zwei Minuten.
 
-Das Skript lädt alle Produkte über die WooCommerce Store API, räumt Namen und
-Allergenangaben auf, ordnet sie den Kategorien zu und schreibt
-`data/menu.json`. Ist die Karte unverändert, bleibt die Datei unangetastet.
+`menu-abgleich.php` lädt alle Produkte über die WooCommerce Store API, räumt
+Namen und Allergenangaben auf, ordnet sie den Kategorien zu, übersetzt die
+Gerichtnamen und schreibt `data/menu.json`. Ist die Karte unverändert, bleibt
+die Datei unangetastet. Liefert WooCommerce weniger als 50 Gerichte oder
+schlägt etwas fehl, bleibt die bisherige Karte stehen.
 
 Was das Skript dabei erledigt:
 
@@ -64,10 +69,16 @@ Was das Skript dabei erledigt:
 - macht aus Varianten mit „Beliebig …“ eine Auswahl (Vorspeise und
   Hauptgericht beim Mittagsmenü)
 
-**Gilt nur für die Vorschau auf GitHub Pages.** Liegt die Seite später beim
-Hoster von fuku.lu, muss `data/menu.json` von dort aus erneuert werden – per
-Cronjob mit `node tools/sync-menu.mjs` oder indem die GitHub-Aktion die
-Datei zusätzlich per FTP/SSH hochlädt.
+Rubriken, Tippfehler und das Wörterbuch für die Übersetzung stehen als
+Tabellen oben in `menu-abgleich.php`. Gerichte aus einer neuen
+WooCommerce-Kategorie erscheinen unter „Weitere“, bis die Kategorie in
+`SECTIONS` eingetragen ist.
+
+Lokal (mit installiertem PHP) läuft derselbe Abgleich mit:
+
+```bash
+php menu-abgleich.php
+```
 
 ### Was das Restaurant in WooCommerce selbst steuert
 
@@ -79,7 +90,7 @@ Datei zusätzlich per FTP/SSH hochlädt.
 | Preis, Foto, Name, Beschreibung | wie bisher |
 
 Solange **kein** Produkt einen Stern hat, gilt die Liste `POPULAR_CODES` in
-`tools/sync-menu.mjs`. Sobald das erste Produkt einen Stern bekommt, zählen
+`menu-abgleich.php`. Sobald das erste Produkt einen Stern bekommt, zählen
 nur noch die Sterne.
 
 Übersetzungen und Konfiguration prüfen:
@@ -99,6 +110,22 @@ python3 tools/dev-server.py 4371
 Dann `http://localhost:4371` öffnen. Die Bestellabgabe funktioniert lokal
 **nicht** – dazu muss die Seite auf derselben Domain wie WordPress laufen
 (siehe unten). Alles andere lässt sich lokal testen.
+
+---
+
+### Lokal testen mit PHP
+
+Mit installiertem PHP (`brew install php`) läuft die Seite lokal so wie
+später auf fuku.lu, einschliesslich Reservierung:
+
+```bash
+tools/testserver.sh neu
+```
+
+Dann `http://localhost:4380` öffnen (ohne `neu` das erste Design). Mails
+werden dabei nicht verschickt, sondern als `.eml`-Dateien in
+`testserver/mails/` abgelegt – ein Doppelklick öffnet sie in Apple Mail.
+Ob sie wirklich ankommen, lässt sich erst auf dem Server testen.
 
 ---
 
@@ -245,13 +272,13 @@ Diese Angaben liessen sich aus der alten Website nicht ermitteln:
 
 6. **Fotos.** 152 der 222 Gerichte haben ein Bild. Gerichte ohne Foto zeigen
    ein 福-Zeichen als Platzhalter. Neue Bilder einfach in WordPress hochladen
-   und `node tools/sync-menu.mjs` erneut ausführen.
+   und `https://fuku.lu/menu-abgleich.php` öffnen.
 
 ---
 
 ## Gerichtnamen übersetzen
 
-Die Namen kommen französisch aus WooCommerce. `tools/dish-i18n.mjs`
+Die Namen kommen französisch aus WooCommerce. `menu-abgleich.php`
 übersetzt sie beim Sync nach Deutsch, Englisch und Niederländisch und legt
 das Ergebnis als `t` und `tShort` neben den Originalnamen in `data/menu.json`.
 Französisch bleibt unverändert die Originalfassung.
@@ -271,7 +298,7 @@ der besseren Formulierung.
 
 Neue Gerichte aus WooCommerce werden automatisch mitübersetzt, solange sie
 dieselben Bausteine verwenden. Was das Wörterbuch nicht kennt, bleibt
-französisch stehen – `node tools/sync-menu.mjs` meldet solche Wörter am
+französisch stehen – `menu-abgleich.php` meldet solche Wörter am
 Ende, damit sie ergänzt werden können.
 
 Die Suche durchsucht alle Sprachen gleichzeitig: Wer „Lachs" eintippt,
@@ -365,7 +392,14 @@ alte Dateien lassen sich also einfach entfernen.
 
 Zum Abstimmen liegt die Seite unter:
 
-**https://xjamie007.github.io/fuku-website/**
+| Fassung | Adresse |
+| --- | --- |
+| **Übersicht zum Auswählen** | https://nave-lu.github.io/fuku-website/versionen.html |
+| Erstes Design | https://nave-lu.github.io/fuku-website/ |
+| Neues Design | https://nave-lu.github.io/fuku-website/neu/ |
+| Kopfbereich-Varianten | `…/neu/?option=original`, `dampf`, `1` bis `5` (Umschalter unten auf der Seite) |
+
+Lokal mit funktionierender Reservierung: siehe „Lokal testen mit PHP“.
 
 Quelle ist der `main`-Branch dieses Repositories. Jeder `git push` erneuert die
 Vorschau nach etwa einer Minute von selbst.
@@ -379,8 +413,11 @@ ausliefert und kein PHP ausführt:
   Serverausfall – der Weg ist also mitgetestet, nur eben nicht der Versand.
 - **Der Checkout springt zu `fuku.lu`.** Die WooCommerce-Anbindung braucht
   dieselbe Domain.
+- **Die Speisekarte gleicht sich nicht mehr ab.** Der Abgleich läuft nur noch
+  auf dem Server von fuku.lu; die Vorschau zeigt den Stand der letzten
+  `data/menu.json` im Repository.
 
-Beides funktioniert erst, wenn die Dateien auf dem Hoster von fuku.lu liegen.
+Das alles funktioniert erst, wenn die Dateien auf dem Hoster von fuku.lu liegen.
 
 `robots.txt` sperrt die Vorschau für Suchmaschinen aus, damit sie der echten
 Seite keine Konkurrenz macht. **Diese Datei vor dem Umzug auf fuku.lu
@@ -403,23 +440,32 @@ Startadresse:
 
 ### Schritte
 
-1. **Sichern:** WordPress-Backup anlegen und die bestehende `.htaccess` im
-   Hauptverzeichnis herunterladen.
-2. **`.htaccess` zusammenführen, nicht blind überschreiben.** Die Datei aus
-   diesem Projekt enthält den Standardblock `# BEGIN WordPress` bereits.
-   Stehen in der alten Datei weitere Blöcke (z. B. von Plugins oder Hostinger),
-   diese in die neue übernehmen. Fehlt der WordPress-Block, sind Kasse,
-   Store API und Admin nicht mehr erreichbar.
-3. **Hochladen:** `index.html`, `bestellen.html`, `reservieren.html`,
-   `kontakt.html`, `reservierung.php`, `.htaccess`, `assets/`, `data/` und
-   `_reservierungen/` (mit seiner `.htaccess`). `README.md`, `tools/`,
-   `.github/` und die Word-Datei gehören nicht auf den Server.
-4. **`robots.txt` des Projekts nicht hochladen** – sie sperrt Suchmaschinen aus
-   (siehe oben).
-5. **Prüfen:** `fuku.lu/` zeigt die neue Startseite, `fuku.lu/wp-admin/` und
-   `fuku.lu/my-account/` die gewohnten WordPress-Seiten. Danach eine
-   Testbestellung bis zur Bestätigungsmail durchspielen und anschliessend in
-   WooCommerce stornieren.
+1. **Paket bauen:** `tools/paket.sh` (Design im Hauptverzeichnis) oder
+   `tools/paket.sh neu` (neues Design aus `neu/`). Es entsteht
+   `fuku-upload.zip` mit genau den Dateien für den Server, einschliesslich der
+   versteckten `.htaccess`-Dateien. `robots.txt`, `README.md`, `tools/`,
+   `.github/` und die Word-Datei sind bewusst nicht dabei.
+2. **Sichern:** WordPress-Backup in hPanel anlegen und die bestehende
+   `.htaccess` aus `public_html/` herunterladen.
+3. **`.htaccess` vergleichen.** Die Datei aus diesem Projekt enthält den
+   Standardblock `# BEGIN WordPress` bereits. Stehen in der alten Datei
+   weitere Blöcke (z. B. von Plugins oder Hostinger), diese in die neue
+   übernehmen. Fehlt der WordPress-Block, sind Kasse, Store API und Admin
+   nicht mehr erreichbar.
+4. **Hochladen:** `fuku-upload.zip` im Dateimanager nach `public_html/`
+   hochladen und dort entpacken. WordPress bleibt unverändert liegen.
+5. **Cronjob für die Speisekarte anlegen** (siehe „Speisekarte aktualisieren“).
+6. **CDN-Cache leeren** (hPanel → Website → CDN), sonst sehen Besucher
+   noch eine Weile die alte Startseite.
+7. **Prüfen:** `fuku.lu/` zeigt die neue Startseite, `fuku.lu/wp-admin/` und
+   `fuku.lu/my-account/` die gewohnten WordPress-Seiten, `fuku.lu/menu/`
+   leitet auf `/bestellen` weiter. Danach eine Testbestellung bis zur
+   Bestätigungsmail durchspielen und anschliessend in WooCommerce stornieren.
+
+Alte WordPress-Adressen leitet die `.htaccess` dauerhaft (301) weiter:
+`/menu/`, `/shop/`, `/product/…` und `/product-category/…` → `/bestellen`,
+`/reservations/` → `/reservieren`, `/contact/` → `/kontakt`,
+`/privacy-policy/` und `/cookie-policy/` → Datenschutz.
 
 Speichert jemand in WordPress die Permalinks neu, erneuert WordPress nur den
 Block zwischen `BEGIN WordPress` und `END WordPress`; die Regeln für die neuen

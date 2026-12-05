@@ -1,6 +1,6 @@
 /* ==================================================================
    Zugriff auf data/menu.json
-   Die Datei wird von tools/sync-menu.mjs aus WooCommerce erzeugt.
+   Die Datei wird von menu-abgleich.php aus WooCommerce erzeugt.
    ================================================================== */
 
 let cache = null;
@@ -11,7 +11,7 @@ export function loadMenu() {
   if (cache) return Promise.resolve(cache);
   if (pending) return pending;
 
-  // 'no-cache' erzwingt eine Revalidierung: nach jedem sync-menu-Lauf ist
+  // 'no-cache' erzwingt eine Revalidierung: nach jedem Abgleich ist
   // die neue Karte sofort da, unveränderte Dateien kosten nur ein 304.
   pending = fetch(new URL('../../../data/menu.json', import.meta.url), { cache: 'no-cache' })
     .then((res) => {
@@ -49,7 +49,7 @@ export function flatten(menu) {
  *
  * Französisch ist die Originalfassung aus WooCommerce und steht in
  * `name`/`short`; die Übersetzungen liegen in `t`/`tShort` (erzeugt von
- * tools/dish-i18n.mjs). Fehlt eine Übersetzung – etwa weil das Gericht neu
+ * menu-abgleich.php). Fehlt eine Übersetzung – etwa weil das Gericht neu
  * ist –, bleibt der französische Name stehen, statt eine Lücke zu zeigen.
  */
 export const dishName = (dish, lang) => (lang === 'fr' ? dish.name : dish.t?.[lang]) || dish.name;

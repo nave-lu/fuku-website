@@ -10,3 +10,9 @@ _reservierungen/*
 
 # Übersetzungsvorlagen und andere Arbeitsdateien – nicht auf die Website
 *.docx
+
+# Upload-Paket für den Server (tools/paket.sh)
+fuku-upload.zip
+
+# Lokaler Testserver (tools/testserver.sh)
+testserver/

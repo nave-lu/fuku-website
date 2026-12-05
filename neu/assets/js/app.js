@@ -3,8 +3,8 @@
    Header, mobile Navigation, Sprachumschalter, Öffnungszeiten.
    ================================================================== */
 
-import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261031x';
-import { injectSprite } from './icons.js?v=20261031x';
+import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261205a';
+import { injectSprite } from './icons.js?v=20261205a';
 
 /* ------------------------------------------------------------------
    Stammdaten des Restaurants
@@ -368,6 +368,41 @@ function initReveal() {
 }
 
 /* ------------------------------------------------------------------
+   E-Mail-Links: Ein mailto-Link öffnet nur dann etwas, wenn auf dem
+   Gerät ein Mailprogramm eingerichtet ist. Wer Gmail & Co. im Browser
+   nutzt, bekommt die Adresse deshalb zusätzlich in die Zwischenablage,
+   mit einem kurzen Hinweis.
+   ------------------------------------------------------------------ */
+function initMailLinks() {
+  let hint = null;
+  let timer = null;
+
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="mailto:"]');
+    if (!link || !navigator.clipboard) return;
+    const address = decodeURIComponent(link.getAttribute('href').slice(7).split('?')[0]);
+
+    navigator.clipboard.writeText(address).then(
+      () => {
+        if (!hint) {
+          hint = document.createElement('div');
+          hint.className = 'mail-hint';
+          hint.setAttribute('role', 'status');
+          document.body.append(hint);
+        }
+        hint.textContent = t('contact.copied', { email: address });
+        hint.dataset.show = 'true';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          hint.dataset.show = 'false';
+        }, 4000);
+      },
+      () => {},
+    );
+  });
+}
+
+/* ------------------------------------------------------------------
    Statische Kontaktangaben einsetzen
    ------------------------------------------------------------------ */
 function initContactData() {
@@ -421,6 +456,7 @@ export function boot() {
   initMobileNav();
   initLangSwitchers();
   initContactData();
+  initMailLinks();
   initReveal();
   renderHours();
   renderStatus();

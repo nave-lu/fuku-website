@@ -2197,200 +2197,27 @@ body::after {
   margin-bottom: 1.25rem;
 }
 
-/* ------------------------------------------------------------------
-   Anonymes Feedback (Kontaktseite)
-   ------------------------------------------------------------------ */
-.feedback {
-  display: grid;
-  gap: clamp(1.5rem, 3vw, 3rem);
-  padding: clamp(1.5rem, 1rem + 3vw, 3rem);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--r-xl);
-  box-shadow: var(--shadow-sm);
-}
-
-@media (min-width: 900px) {
-  .feedback {
-    grid-template-columns: 0.9fr 1.1fr;
-    align-items: center;
-  }
-}
-
-.feedback__intro p {
-  margin-top: 0.75rem;
-  color: var(--ink-soft);
-}
-
-.feedback__step {
-  display: grid;
-  gap: 1.1rem;
-  animation: fbIn 0.4s var(--ease-out);
-}
-
-@keyframes fbIn {
-  from {
-    opacity: 0;
-    translate: 16px 0;
-  }
-}
-
-.feedback__step h3 {
-  font-size: var(--step-1);
-}
-
-.feedback__progress {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  font-size: var(--step--1);
-  color: var(--muted);
-}
-
-.feedback__bars {
-  display: flex;
-  gap: 6px;
-}
-
-.feedback__bar {
-  width: 28px;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--line-strong);
-  transition: background-color 0.3s var(--ease);
-}
-
-.feedback__bar.is-on {
-  background: var(--brand);
-}
-
-.feedback__scale {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.6rem;
-}
-
-.feedback__num {
-  aspect-ratio: 1;
-  max-height: 64px;
+/* Hinweis nach Klick auf einen E-Mail-Link (Adresse kopiert) */
+.mail-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  z-index: 140;
+  max-width: calc(100vw - 2rem);
+  padding: 0.7rem 1.1rem;
   border-radius: var(--r-full);
-  border: 1px solid var(--line-strong);
-  background: var(--paper);
-  font-family: var(--font-display);
-  font-size: var(--step-2);
-  color: var(--ink);
-  cursor: pointer;
-  transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease),
-    transform 0.18s var(--ease);
-}
-
-.feedback__num:hover,
-.feedback__num:focus-visible {
-  border-color: var(--brand);
-  background: var(--brand-tint);
-  transform: translateY(-2px);
-}
-
-.feedback__num[aria-pressed='true'] {
-  background: var(--brand);
-  border-color: var(--brand);
-  color: #fff;
-}
-
-.feedback__ends {
-  display: flex;
-  justify-content: space-between;
-  margin-top: -0.4rem;
-  font-size: 0.78rem;
-  color: var(--muted);
-}
-
-.feedback__back {
-  justify-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.4rem 0;
-  border: 0;
-  background: none;
+  background: var(--ink);
+  color: var(--paper);
   font-size: var(--step--1);
   font-weight: 600;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.feedback__back .icon {
-  rotate: 90deg;
-}
-
-.feedback__back:hover {
-  color: var(--ink);
-}
-
-.feedback textarea {
-  width: 100%;
-  padding: 0.8rem 1rem;
-  background: var(--paper);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-md);
-  font: inherit;
-  color: var(--ink);
-  resize: vertical;
-}
-
-.feedback textarea:focus {
-  outline: none;
-  border-color: var(--brand);
-  box-shadow: 0 0 0 4px var(--brand-ring);
-}
-
-.feedback__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.feedback__done {
-  justify-items: center;
   text-align: center;
+  translate: -50% 120%;
+  opacity: 0;
+  pointer-events: none;
+  transition: translate 0.3s var(--ease-out), opacity 0.3s var(--ease);
 }
 
-.feedback__done p {
-  max-width: 40ch;
-  color: var(--ink-soft);
-}
-
-/* Feedback-Hinweis im „Hunger?“-Band */
-.cta-band__feedback {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: 1.75rem;
-  padding-bottom: 2px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
-  font-size: var(--step--1);
-  color: rgba(255, 255, 255, 0.78);
-  transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
-}
-
-.cta-band__feedback .icon {
-  width: 16px;
-  height: 16px;
-}
-
-.cta-band__feedback .icon:last-child {
-  transition: transform 0.28s var(--ease-out);
-}
-
-.cta-band__feedback:hover,
-.cta-band__feedback:focus-visible {
-  color: #fff;
-  border-color: #fff;
-}
-
-.cta-band__feedback:hover .icon:last-child {
-  transform: translateX(4px);
+.mail-hint[data-show='true'] {
+  translate: -50% 0;
+  opacity: 1;
 }

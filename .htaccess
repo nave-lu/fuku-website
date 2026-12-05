@@ -67,6 +67,17 @@ DirectoryIndex index.html index.php
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Alte WordPress-Seiten dauerhaft auf die neuen führen – für Google,
+  # alte Lesezeichen und die Links im Kopf der Kassenseite. Kasse,
+  # Warenkorb und Kundenkonto bleiben bei WordPress.
+  RewriteRule ^menu/?$ /bestellen [R=301,L]
+  RewriteRule ^(shop|product|product-category)(/.*)?$ /bestellen [R=301,L]
+  RewriteRule ^reservations/?$ /reservieren [R=301,L]
+  RewriteRule ^contact/?$ /kontakt [R=301,L]
+  RewriteCond %{DOCUMENT_ROOT}/datenschutz.html -f
+  RewriteRule ^(privacy-policy|cookie-policy)/?$ /datenschutz [R=301,L]
+  RewriteRule ^(privacy-policy|cookie-policy)/?$ /kontakt#datenschutz [R=301,NE,L]
+
   # Saubere URLs: /bestellen statt /bestellen.html.
   # Greift nur, wenn es die .html-Datei wirklich gibt – alle anderen
   # Pfade (/checkout/, /my-account/, /wp-json/ …) gehen an WordPress.

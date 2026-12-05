@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Fuku · Versionen zur Auswahl</title>
+    <link rel="icon" href="neu/assets/img/logo.png" />
+    <link rel="stylesheet" href="neu/assets/fonts/fonts.css" />
+    <!-- Nur für die Vorschau: wird nicht mit hochgeladen (tools/paket.sh) -->
+    <style>
+      :root {
+        --ink: #17110e;
+        --muted: #7d6e65;
+        --paper: #fbf8f4;
+        --brand: #d8412a;
+        --line: rgba(23, 17, 14, 0.1);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font: 400 1rem/1.6 'Zen Kaku Gothic New', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      }
+      main { max-width: 1100px; margin: 0 auto; padding: clamp(2rem, 5vw, 4rem) clamp(1.1rem, 4vw, 2.5rem) 4rem; }
+      header { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+      header img { width: 56px; height: 56px; }
+      h1, h2 { font-family: 'Shippori Mincho B1', Georgia, serif; font-weight: 500; margin: 0; }
+      h1 { font-size: clamp(1.8rem, 1.2rem + 2vw, 2.6rem); line-height: 1.15; }
+      h2 { font-size: 1.4rem; margin: 3rem 0 0.4rem; }
+      .lead { color: var(--muted); max-width: 46rem; margin: 0 0 0.5rem; }
+      .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 1.2rem; }
+      a.card {
+        display: flex; flex-direction: column; text-decoration: none; color: inherit;
+        background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+        box-shadow: 0 2px 8px rgba(23, 17, 14, 0.06);
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+      a.card:hover { transform: translateY(-3px); box-shadow: 0 18px 40px -18px rgba(23, 17, 14, 0.35); }
+      a.card:focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
+      .card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #ece2d5; }
+      .card .ph {
+        aspect-ratio: 16 / 9; display: grid; place-items: center;
+        background: #ece2d5; color: var(--muted); font-size: 0.9rem;
+      }
+      .card .ph.dark { background: #17110e; color: #f5eee5; }
+      .card div.txt { padding: 0.9rem 1.1rem 1.1rem; }
+      .card b { display: block; font-size: 1.05rem; }
+      .card .nr { color: var(--brand); font-weight: 700; margin-right: 0.35rem; }
+      .card span { color: var(--muted); font-size: 0.92rem; }
+      .hint { margin-top: 3rem; padding: 1rem 1.2rem; border-left: 3px solid var(--brand); background: #fff; border-radius: 0 12px 12px 0; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img src="neu/assets/img/logo.png" alt="" />
+        <h1>Restaurant Fuku – neue Website zur Auswahl</h1>
+      </header>
+      <p class="lead">
+        Hier sind alle Entwürfe nebeneinander. Bitte einfach anklicken, durchklicken (Speisekarte, Bestellen,
+        Reservieren, Kontakt) und dann sagen, welche Version online gehen soll.
+      </p>
+
+      <h2>1 · Neues Design</h2>
+      <p class="lead">
+        Gleiche Seiten, nur der obere Bereich der Startseite ist unterschiedlich. Auf jeder Variante kann man unten
+        am Bildschirmrand auch direkt zwischen den Varianten umschalten.
+      </p>
+      <div class="grid">
+        <a class="card" href="neu/?option=original">
+          <div class="ph">Ruhiger Kopfbereich mit Text</div>
+          <div class="txt"><b>Erste Website</b><span>Schlicht, Schrift im Vordergrund</span></div>
+        </a>
+        <a class="card" href="neu/?option=dampf">
+          <div class="ph dark">Video</div>
+          <div class="txt"><b>Dampf</b><span>Kurzes Video mit aufsteigendem Dampf</span></div>
+        </a>
+        <a class="card" href="neu/?option=1">
+          <img src="neu/assets/img/hero/02-s.jpg" alt="" loading="lazy" />
+          <div class="txt"><b><span class="nr">1</span>Diashow</b><span>Große Fotos, langsam überblendet</span></div>
+        </a>
+        <a class="card" href="neu/?option=2">
+          <img src="neu/assets/img/og-fotowand.jpg" alt="" loading="lazy" />
+          <div class="txt"><b><span class="nr">2</span>Fotowand</b><span>Drei Fotoreihen laufen schräg gegeneinander</span></div>
+        </a>
+        <a class="card" href="neu/?option=3">
+          <img src="neu/assets/img/hero/04-s.jpg" alt="" loading="lazy" />
+          <div class="txt"><b><span class="nr">3</span>Mosaik</b><span>Kacheln wechseln einzeln ihr Foto</span></div>
+        </a>
+        <a class="card" href="neu/?option=4">
+          <img src="neu/assets/img/hero/05-s.jpg" alt="" loading="lazy" />
+          <div class="txt"><b><span class="nr">4</span>Karussell</b><span>Fotos drehen sich in der Tiefe vorbei</span></div>
+        </a>
+        <a class="card" href="neu/?option=5">
+          <img src="neu/assets/img/hero/06-s.jpg" alt="" loading="lazy" />
+          <div class="txt"><b><span class="nr">5</span>Story</b><span>Vollbild mit Wisch-Übergang, wie eine Story</span></div>
+        </a>
+      </div>
+
+      <h2>2 · Erstes Design</h2>
+      <p class="lead">Der erste Entwurf, den wir vorher gezeigt haben.</p>
+      <div class="grid">
+        <a class="card" href="./">
+          <div class="ph">Erster Entwurf</div>
+          <div class="txt"><b>Erstes Design</b><span>Startseite, Bestellen, Reservieren, Kontakt</span></div>
+        </a>
+      </div>
+
+      <h2>Zum Vergleich</h2>
+      <div class="grid">
+        <a class="card" href="https://fuku.lu/" target="_blank" rel="noopener">
+          <div class="ph">fuku.lu</div>
+          <div class="txt"><b>Aktuelle Website</b><span>So sieht fuku.lu heute aus</span></div>
+        </a>
+      </div>
+
+      <p class="hint">
+        Das ist eine Vorschau. Der Warenkorb geht an die echte Kasse auf fuku.lu – dort bitte nicht bezahlen.
+        Das Reservierungsformular funktioniert erst nach dem Umzug auf fuku.lu; in der Vorschau erscheint
+        beim Absenden eine Fehlermeldung.
+      </p>
+    </main>
+  </body>
+</html>
