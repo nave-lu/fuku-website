@@ -22,7 +22,7 @@
 
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/shippori-mincho-b1-500-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/zen-kaku-gothic-new-400-latin.woff2" crossorigin />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261205h" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261205i" />
   </head>
 
   <body>
@@ -103,24 +103,24 @@
         <div class="wrap">
           <article id="impressum" class="legal">
             <h1 data-i18n="footer.imprint">Impressum</h1>
-            <p class="legal__lang" data-i18n="legal.germanOnly"></p>
             <p>
               <strong>Restaurant Fuku</strong><br />
-              betrieben von DA Qiang Sàrl<br />
+              <span data-i18n="legal.operatedBy">betrieben von</span> DA Qiang Sàrl<br />
               <span data-contact="address">9, Rue de la Gare<br />L-9420 Vianden</span><br />
-              Luxembourg
+              <span data-i18n="legal.country">Luxemburg</span>
             </p>
             <p><a data-contact="email" href="mailto:info@fuku.lu">info@fuku.lu</a><br /><a data-contact="phone" href="tel:+35227932586">+352 27 93 25 86</a></p>
-            <h2>Angaben zur Gesellschaft</h2>
+            <h2 data-i18n="legal.company">Angaben zur Gesellschaft</h2>
             <p>
               DA Qiang Sàrl, société à responsabilité limitée<br />
-              Sitz: Vianden, Luxembourg<br />
-              Handelsregister: RCS Luxembourg B266500
+              <span data-i18n="legal.seat">Sitz</span>: Vianden, <span data-i18n="legal.country">Luxemburg</span><br />
+              <span data-i18n="legal.register">Handelsregister</span>: RCS Luxembourg B266500
             </p>
             <!--
               TODO: Umsatzsteuer-Identifikationsnummer (LU + 8 Ziffern) vom Restaurant
-              holen, steht auf jeder Rechnung. Dann hier ergänzen:
-              <br />Umsatzsteuer-Identifikationsnummer: LU________
+              holen, steht auf jeder Rechnung. Dann hier ergänzen, mit neuem
+              Schlüssel legal.vat in i18n.js (USt-IdNr. / N° TVA / VAT number / btw-nummer):
+              <br /><span data-i18n="legal.vat">Umsatzsteuer-Identifikationsnummer</span>: LU________
             -->
           </article>
         </div>
@@ -214,6 +214,6 @@
       </div>
     </footer>
 
-    <script type="module" src="assets/js/contact.js?v=20261205h"></script>
+    <script type="module" src="assets/js/contact.js?v=20261205i"></script>
   </body>
 </html>
