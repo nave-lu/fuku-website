@@ -2197,6 +2197,48 @@ body::after {
   margin-bottom: 1.25rem;
 }
 
+.legal h2 {
+  margin: 2.2rem 0 0.6rem;
+  font-size: var(--step-1);
+}
+
+.legal p,
+.legal ul {
+  margin-bottom: 0.9rem;
+}
+
+.legal ul {
+  padding-left: 1.3rem;
+  list-style: disc;
+}
+
+.legal li + li {
+  margin-top: 0.2rem;
+}
+
+.legal a:not(.btn) {
+  color: var(--brand-deep);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+
+.legal__meta {
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.legal__lang {
+  padding: 0.7rem 1rem;
+  border-radius: var(--r-sm);
+  background: var(--brand-tint);
+  font-size: var(--step--1);
+}
+
+.legal__lang:empty {
+  display: none;
+}
+
 /* Hinweis nach Klick auf einen E-Mail-Link (Adresse kopiert) */
 .mail-hint {
   position: fixed;

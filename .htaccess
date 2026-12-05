@@ -74,6 +74,8 @@ DirectoryIndex index.html index.php
   RewriteRule ^(shop|product|product-category)(/.*)?$ /bestellen [R=301,L]
   RewriteRule ^reservations/?$ /reservieren [R=301,L]
   RewriteRule ^contact/?$ /kontakt [R=301,L]
+  RewriteCond %{DOCUMENT_ROOT}/cookies.html -f
+  RewriteRule ^cookie-policy/?$ /cookies [R=301,L]
   RewriteCond %{DOCUMENT_ROOT}/datenschutz.html -f
   RewriteRule ^(privacy-policy|cookie-policy)/?$ /datenschutz [R=301,L]
   RewriteRule ^(privacy-policy|cookie-policy)/?$ /kontakt#datenschutz [R=301,NE,L]

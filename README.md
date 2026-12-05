@@ -465,7 +465,7 @@ Startadresse:
 Alte WordPress-Adressen leitet die `.htaccess` dauerhaft (301) weiter:
 `/menu/`, `/shop/`, `/product/…` und `/product-category/…` → `/bestellen`,
 `/reservations/` → `/reservieren`, `/contact/` → `/kontakt`,
-`/privacy-policy/` und `/cookie-policy/` → Datenschutz.
+`/privacy-policy/` → Datenschutz, `/cookie-policy/` → Cookie-Richtlinie.
 
 Speichert jemand in WordPress die Permalinks neu, erneuert WordPress nur den
 Block zwischen `BEGIN WordPress` und `END WordPress`; die Regeln für die neuen
