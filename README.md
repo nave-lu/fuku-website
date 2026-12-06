@@ -547,6 +547,24 @@ niemand gerade.
 > Oberfläche; die deutschen Namen der Hostinger-Menüs sind nicht überall
 > gleich. WordPress-Bezeichnungen stehen auf Deutsch, wie im WP-Admin.
 
+Im **französischen hPanel** (so ist es bei fuku.lu eingestellt, am
+6.12.2026 geprüft) heissen die Stellen so. Jede Seite lässt sich auch
+direkt über die Adresse öffnen:
+
+| Schritt | Französisch | Direkte Adresse |
+| --- | --- | --- |
+| 2 Sichern | Sites web → fuku.lu **Gérer le site** → Fichiers → **Sauvegardes** → „Sauvegardes manuelles“ | `hpanel.hostinger.com/websites/fuku.lu/files/backups` |
+| 3, 4 Dateien | Fichiers → **Gestionnaire de fichiers** → **Accéder aux fichiers de fuku.lu** (öffnet den „File Browser“ in neuem Tab) | `hpanel.hostinger.com/websites/fuku.lu/files/file-manager` |
+| 5 CDN leeren | Performances → **CDN** → Zeile fuku.lu → **Vider le cache** | `hpanel.hostinger.com/websites/fuku.lu/performance/cdn` |
+| 6 Cronjob | Avancé → **Tâches Cron** → Typ **PHP** → „Commande à exécuter“ → **Enregistrer** | `hpanel.hostinger.com/websites/fuku.lu/advanced/cron-jobs` |
+
+Bei fuku.lu ist `public_html` eine Verknüpfung auf
+`domains/fuku.lu/public_html`. Im Cronjob also hinter dem grauen
+`/usr/bin/php /home/u…/` eintragen: `domains/fuku.lu/public_html/menu-abgleich.php`.
+Sauvegarde manuelle geht nur einmal in 24 Stunden. Steht dort „Vous avez
+déjà créé une sauvegarde manuelle“, gibt es schon eine aktuelle. Dann
+reicht der Download der `.htaccess`.
+
 ### 1. Paket bauen (am Mac, im Projektordner)
 
 ```bash
