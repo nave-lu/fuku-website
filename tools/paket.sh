@@ -3,7 +3,8 @@
 # Baut fuku-upload.zip – genau die Dateien, die auf den Server gehören,
 # mit dem neuen Design aus neu/ und dem Kopfbereich „Fotowand“.
 #
-#   tools/paket.sh
+#   tools/paket.sh            Paket für fuku.lu (Hauptverzeichnis)
+#   tools/paket.sh vorschau   Testpaket für fuku.lu/vorschau/
 #
 # Ergebnis im Projektordner:
 #   fuku-upload.zip            in Hostinger nach public_html/ hochladen
@@ -11,7 +12,12 @@
 #   fuku-htaccess-block.txt    in die bestehende public_html/.htaccess
 #                              einfügen, direkt über „# BEGIN WordPress“
 #
-# Die ZIP enthält KEINE .htaccess für das Hauptverzeichnis: Die Datei
+# Vorschau: fuku-vorschau.zip, in public_html/vorschau/ entpacken. Bringt
+# eine eigene .htaccess mit (saubere Adressen, nicht in Google) und ändert
+# an WordPress und der Startseite nichts. Kasse und Reservierung laufen
+# wie später echt, weil die Domain dieselbe ist.
+#
+# Die ZIP für fuku.lu enthält KEINE .htaccess für das Hauptverzeichnis: Die Datei
 # auf dem Server enthält Regeln von WordPress und LiteSpeed Cache, die
 # erhalten bleiben müssen. Unser Block wird deshalb von Hand eingefügt.
 #
@@ -22,17 +28,22 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="${PAKET_ZIEL:-$ROOT/fuku-upload.zip}"
+MODUS="live"
+case "${1:-}" in
+  ""|neu) ;;
+  vorschau) MODUS="vorschau" ;;
+  *) echo "Unbekannt: $1 – erlaubt sind keine Angabe oder „vorschau“." >&2; exit 1 ;;
+esac
+if [[ "$MODUS" == "vorschau" ]]; then
+  OUT="${PAKET_ZIEL:-$ROOT/fuku-vorschau.zip}"
+else
+  OUT="${PAKET_ZIEL:-$ROOT/fuku-upload.zip}"
+fi
 BLOCK_OUT="$(dirname "$OUT")/fuku-htaccess-block.txt"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
 cd "$ROOT"
-
-if [[ $# -gt 0 && "$1" != "neu" ]]; then
-  echo "Unbekannte Quelle: $1 – das Paket wird immer aus neu/ gebaut." >&2
-  exit 1
-fi
 SRC="neu"
 
 # Seiten – varianten.html ist nur für die Vorschau
@@ -70,6 +81,13 @@ find "$STAGE" -maxdepth 1 -name '*.html' -exec \
 find "$STAGE" -name '*.bak' -delete
 find "$STAGE" -name '.DS_Store' -delete
 
+if [[ "$MODUS" == "vorschau" ]]; then
+  # Nicht in Google: robots-Angabe auf noindex, eigene .htaccess
+  for f in "$STAGE"/*.html; do
+    perl -0pi -e 's#[ \t]*<meta name="robots"[^>]*>\n##g; s#</head>#    <meta name="robots" content="noindex, nofollow" />\n  </head>#' "$f"
+  done
+  cp wordpress/htaccess-vorschau.txt "$STAGE/.htaccess"
+else
 # Sitemap für Google: die neuen Seiten statt der alten WordPress-Liste
 HEUTE="$(date +%F)"
 {
@@ -82,6 +100,7 @@ HEUTE="$(date +%F)"
   done
   echo '</urlset>'
 } > "$STAGE/sitemap.xml"
+fi
 
 # Prüfen, bevor etwas gepackt wird
 python3 -I tools/check-links.py "$STAGE"
@@ -93,8 +112,12 @@ php -l menu-abgleich.php > /dev/null
 
 rm -f "$OUT"
 (cd "$STAGE" && zip -qrX "$OUT" .)
-cp wordpress/htaccess-block.txt "$BLOCK_OUT"
 
 echo "✓ $(basename "$OUT") – $(du -h "$OUT" | cut -f1 | tr -d ' '), Kopfbereich Fotowand"
 (cd "$STAGE" && find . -maxdepth 1 -mindepth 1 | sed 's|^\./|   |' | sort)
-echo "✓ $(basename "$BLOCK_OUT") – in public_html/.htaccess über „# BEGIN WordPress“ einfügen"
+if [[ "$MODUS" == "vorschau" ]]; then
+  echo "→ in public_html/vorschau/ hochladen und dort entpacken, dann https://fuku.lu/vorschau/ öffnen"
+else
+  cp wordpress/htaccess-block.txt "$BLOCK_OUT"
+  echo "✓ $(basename "$BLOCK_OUT") – in public_html/.htaccess über „# BEGIN WordPress“ einfügen"
+fi

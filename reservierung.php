@@ -77,9 +77,17 @@ const ANFRAGEN_AUFBEWAHREN_TAGE = 30;
 
 /**
  * Adresse der Website für die Knöpfe in der Mail ans Restaurant.
+ * Liegt die Seite in einem Unterordner (Vorschau unter fuku.lu/vorschau/),
+ * zeigen die Links dorthin. Die Domain bleibt fest, damit niemand über
+ * einen gefälschten Host-Kopf fremde Links in die Mails bringt.
  * FUKU_TEST_BASIS setzt nur tools/testserver.sh (http://localhost:…).
  */
-define('BASIS_URL', rtrim(getenv('FUKU_TEST_BASIS') ?: 'https://fuku.lu', '/'));
+$ordner = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')));
+$ordner = preg_match('#^(/[a-z0-9_-]+)+$#', $ordner) === 1 ? $ordner : '';
+define('BASIS_URL', rtrim(getenv('FUKU_TEST_BASIS') ?: 'https://fuku.lu' . $ordner, '/'));
+/** In der Vorschau steht „[Vorschau]“ vor dem Betreff der Mail ans Restaurant. */
+define('VORSCHAU', $ordner !== '');
+unset($ordner);
 
 /** Höchstens so viele Anfragen je IP-Adresse und Stunde. */
 const LIMIT_PRO_STUNDE = 5;
@@ -444,7 +452,8 @@ $betreffGast = [
 $linkGast = 'mailto:' . str_replace('%40', '@', rawurlencode($email))
     . '?subject=' . rawurlencode('Re: ' . $betreffGast);
 
-$betreffTeam = sprintf('Reservation %s · %s · %d %s (%s)', $termin->format('D j M'), $uhrzeit, $personen, $personen === 1 ? 'guest' : 'guests', $referenz);
+$betreffTeam = (VORSCHAU ? '[Vorschau] ' : '')
+    . sprintf('Reservation %s · %s · %d %s (%s)', $termin->format('D j M'), $uhrzeit, $personen, $personen === 1 ? 'guest' : 'guests', $referenz);
 
 $textTeam = <<<TEXT
 New table reservation from the website

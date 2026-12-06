@@ -1,0 +1,54 @@
+# ==================================================================
+# Restaurant Fuku – Vorschau unter https://fuku.lu/vorschau/
+#
+# Liegt als .htaccess im Ordner public_html/vorschau/ (kommt mit
+# fuku-vorschau.zip). Die .htaccess im Hauptverzeichnis und die
+# WordPress-Startseite bleiben unverändert.
+# ==================================================================
+
+DirectoryIndex index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /vorschau/
+
+  # /vorschau/bestellen/ → /vorschau/bestellen
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^([a-z-]+)/$ /vorschau/$1 [R=301,L]
+
+  # Saubere Adressen: /vorschau/bestellen zeigt bestellen.html
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}\.html -f
+  RewriteRule ^([a-z-]+)$ $1.html [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  # Nicht in Google: die echte Seite kommt später unter fuku.lu/
+  Header set X-Robots-Tag "noindex, nofollow"
+
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "^menu\.json$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=3600, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.woff2$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.(png|jpg|jpeg|webp|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddType application/json .json
+  AddType font/woff2 .woff2
+</IfModule>
