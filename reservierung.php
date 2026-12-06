@@ -84,10 +84,13 @@ const ANFRAGEN_AUFBEWAHREN_TAGE = 30;
  */
 $ordner = str_replace('\\', '/', dirname((string) ($_SERVER['SCRIPT_NAME'] ?? '/')));
 $ordner = preg_match('#^(/[a-z0-9_-]+)+$#', $ordner) === 1 ? $ordner : '';
-define('BASIS_URL', rtrim(getenv('FUKU_TEST_BASIS') ?: 'https://fuku.lu' . $ordner, '/'));
+// Nur bekannte Domains übernehmen; testss.store ist die Testdomain.
+$domain = strtolower(preg_replace('/^www\./i', '', (string) ($_SERVER['HTTP_HOST'] ?? '')) ?? '');
+$domain = in_array($domain, ['fuku.lu', 'testss.store'], true) ? $domain : 'fuku.lu';
+define('BASIS_URL', rtrim(getenv('FUKU_TEST_BASIS') ?: 'https://' . $domain . $ordner, '/'));
 /** In der Vorschau steht „[Vorschau]“ vor dem Betreff der Mail ans Restaurant. */
-define('VORSCHAU', $ordner !== '');
-unset($ordner);
+define('VORSCHAU', $ordner !== '' || $domain !== 'fuku.lu');
+unset($ordner, $domain);
 
 /** Höchstens so viele Anfragen je IP-Adresse und Stunde. */
 const LIMIT_PRO_STUNDE = 5;
