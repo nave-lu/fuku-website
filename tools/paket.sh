@@ -81,6 +81,18 @@ find "$STAGE" -maxdepth 1 -name '*.html' -exec \
 find "$STAGE" -name '*.bak' -delete
 find "$STAGE" -name '.DS_Store' -delete
 
+# Im Projekt liegen die Seiten in neu/, die Speisekarte eine Ebene höher in
+# data/. Im Paket liegt beides nebeneinander: Pfade eine Ebene kürzen, sonst
+# findet die Seite in einem Unterordner (z. B. /vorschau/) keine menu.json.
+perl -pi -e "s#'\.\./\.\./\.\./data/menu\.json'#'../../data/menu.json'#" "$STAGE/assets/js/menu-data.js"
+perl -pi -e 's#href="\.\./data/menu\.json"#href="data/menu.json"#' "$STAGE/bestellen.html"
+if grep -rq '\.\./data/menu\.json' "$STAGE"/*.html \
+  || grep -q '\.\./\.\./\.\./data/' "$STAGE/assets/js/menu-data.js" \
+  || ! grep -q "'\.\./\.\./data/menu\.json'" "$STAGE/assets/js/menu-data.js"; then
+  echo "✗ Pfad zu data/menu.json liess sich nicht anpassen." >&2
+  exit 1
+fi
+
 if [[ "$MODUS" == "vorschau" ]]; then
   # Nicht in Google: robots-Angabe auf noindex, eigene .htaccess
   for f in "$STAGE"/*.html; do
