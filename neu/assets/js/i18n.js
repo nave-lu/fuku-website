@@ -95,7 +95,7 @@ const DICT = {
       'Sushi aus Japan, Wok-Gerichte aus China, Currys aus Thailand: Das sind drei Küchen unter einem Dach und der Grund für {n} Gerichte. Jedes davon kochen wir frisch, wenn Sie bestellen. Manchmal dauert es deshalb ein paar Minuten länger. Wir finden, es lohnt sich.',
     'home.story.stat1': 'Gerichte auf der Karte',
     'home.story.stat2': 'Küchen unter einem Dach',
-    'home.story.stat3': 'Empfohlen von Restaurant Guru',
+    'home.story.stat3': 'Empfohlen von Guru',
 
     'home.info.eyebrow': 'Gut zu wissen',
     'home.info.title': 'Öffnungszeiten & Anfahrt',
@@ -391,7 +391,7 @@ const DICT = {
       'Des sushis du Japon, des plats au wok de Chine, des currys de Thaïlande : trois cuisines sous un même toit, et la raison de nos {n} plats. Chacun est préparé au moment de la commande. Cela prend parfois quelques minutes de plus. Nous trouvons que cela en vaut la peine.',
     'home.story.stat1': 'plats à la carte',
     'home.story.stat2': 'cuisines sous un même toit',
-    'home.story.stat3': 'Recommandé par Restaurant Guru',
+    'home.story.stat3': 'Recommandé par Guru',
 
     'home.info.eyebrow': 'Bon à savoir',
     'home.info.title': 'Horaires & accès',
@@ -690,7 +690,7 @@ const DICT = {
       'Sushi from Japan, wok dishes from China, curries from Thailand: three kitchens under one roof, and the reason for {n} dishes. Every one of them is cooked once you order. Sometimes that takes a few minutes longer. We think it is worth it.',
     'home.story.stat1': 'dishes on the menu',
     'home.story.stat2': 'kitchens under one roof',
-    'home.story.stat3': 'Recommended by Restaurant Guru',
+    'home.story.stat3': 'Recommended by Guru',
 
     'home.info.eyebrow': 'Good to know',
     'home.info.title': 'Opening hours & directions',
@@ -987,7 +987,7 @@ const DICT = {
       'Sushi uit Japan, wokgerechten uit China, curry’s uit Thailand: drie keukens onder één dak, en de reden voor {n} gerechten. Elk gerecht wordt bereid zodra u bestelt. Soms duurt dat een paar minuten langer. Wij vinden dat het dat waard is.',
     'home.story.stat1': 'gerechten op de kaart',
     'home.story.stat2': 'keukens onder één dak',
-    'home.story.stat3': 'Aanbevolen door Restaurant Guru',
+    'home.story.stat3': 'Aanbevolen door Guru',
 
     'home.info.eyebrow': 'Goed om te weten',
     'home.info.title': 'Openingstijden & route',
