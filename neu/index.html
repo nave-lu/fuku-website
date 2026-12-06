@@ -31,8 +31,8 @@
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/shippori-mincho-b1-500-latin.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="assets/fonts/zen-kaku-gothic-new-400-latin.woff2" crossorigin />
     <link rel="preconnect" href="https://fuku.lu" />
-    <link rel="stylesheet" href="assets/css/style.css?v=20261205k" />
-    <link rel="stylesheet" href="assets/css/varianten.css?v=20261205k" />
+    <link rel="stylesheet" href="assets/css/style.css?v=20261206a" />
+    <link rel="stylesheet" href="assets/css/varianten.css?v=20261206a" />
 
     <script type="application/ld+json">
       {
@@ -153,16 +153,20 @@
     <main id="main">
       <!-- ============================= Hero ============================ -->
       <!--
-        Vorschau: Der Kopfbereich lässt sich über den Umschalter unten wechseln
-        (?option=original|dampf|1…5, siehe assets/js/varianten.js). Sobald
-        entschieden ist, bleibt nur die gewählte Variante übrig.
+        Gewählt ist Variante 2 „Fotowand“. In der Vorschau lässt sich der
+        Kopfbereich über den Umschalter unten noch wechseln
+        (?option=original|dampf|1…5, siehe assets/js/varianten.js).
+        Für fuku.lu entfernt tools/paket.sh die markierten Vorschau-Teile und
+        setzt data-fest: dann gibt es keinen Umschalter.
       -->
-      <section class="hero hero--dampf" data-variant="dampf">
+      <section class="hero hero--v" data-variant="2">
         <div class="hero__media" aria-hidden="true">
           <div class="hv" data-hv></div>
-          <video class="hero__video" autoplay muted loop playsinline disablepictureinpicture disableremoteplayback preload="auto" poster="assets/img/hero-dampf-3.jpg">
+          <!-- VORSCHAU-START: Video der Variante „Dampf“ -->
+          <video class="hero__video" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" poster="assets/img/hero-dampf-3.jpg">
             <source src="assets/video/hero-dampf-3.mp4" type="video/mp4" />
           </video>
+          <!-- VORSCHAU-ENDE -->
         </div>
 
         <div class="wrap hero__stage">
@@ -214,7 +218,7 @@
           </dl>
         </div>
 
-        <!-- Variante „Erste Website“: bisheriger Kopfbereich -->
+        <!-- VORSCHAU-START: Variante „Erste Website“, bisheriger Kopfbereich -->
         <div class="hero-original">
           <img class="hero__kanji" src="assets/img/logo.png" alt="" aria-hidden="true" />
           <div class="wrap hero__grid">
@@ -290,6 +294,7 @@
             </div>
           </div>
         </div>
+        <!-- VORSCHAU-ENDE -->
       </section>
 
       <!-- =========================== Laufband ========================== -->
@@ -675,7 +680,7 @@
       </div>
     </footer>
 
-    <script type="module" src="assets/js/home.js?v=20261205k"></script>
-    <script type="module" src="assets/js/varianten.js?v=20261205k"></script>
+    <script type="module" src="assets/js/home.js?v=20261206a"></script>
+    <script type="module" src="assets/js/varianten.js?v=20261206a"></script>
   </body>
 </html>

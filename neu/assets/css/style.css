@@ -2228,6 +2228,14 @@ body::after {
 /* Impressum und Datenschutz (eigene Seiten) */
 .legal {
   max-width: 70ch;
+  overflow-wrap: break-word;
+}
+
+/* Lange Wörter wie „Datenschutzbeauftragter“ passen auf kleinen Handys
+   sonst nicht in die Zeile und schieben die Seite zur Seite. */
+.legal h1,
+.legal h2 {
+  hyphens: auto;
 }
 
 .legal h1 {

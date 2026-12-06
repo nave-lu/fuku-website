@@ -242,7 +242,10 @@ const DICT = {
     'cart.view': 'Bestellung ansehen',
     'cart.close': 'Schließen',
     'cart.note': 'Lieferung, Abholzeit und Zahlung wählen Sie im nächsten Schritt.',
+    'cart.mailSubject': 'Online-Bestellung',
+    'cart.mailType': 'Abholung oder Lieferung',
     'cart.error': 'Die Bestellung konnte nicht übertragen werden. Bitte erneut versuchen.',
+    'cart.unavailable': 'Nicht mehr verfügbar: {items}. Bitte aus dem Warenkorb entfernen und erneut versuchen.',
     'cart.errorOffline': 'Keine Verbindung zum Bestellsystem. Bitte Internetverbindung prüfen.',
 
     'allergens.title': 'Allergene',
@@ -533,7 +536,10 @@ const DICT = {
     'cart.view': 'Voir la commande',
     'cart.close': 'Fermer',
     'cart.note': "La livraison, l'heure de retrait et le paiement se choisissent à l'étape suivante.",
+    'cart.mailSubject': 'Commande en ligne',
+    'cart.mailType': 'Retrait ou livraison',
     'cart.error': "La commande n'a pas pu être transmise. Merci de réessayer.",
+    'cart.unavailable': 'Plus disponible : {items}. Veuillez le retirer du panier et réessayer.',
     'cart.errorOffline': 'Pas de connexion au système de commande. Vérifiez votre connexion internet.',
 
     'allergens.title': 'Allergènes',
@@ -824,7 +830,10 @@ const DICT = {
     'cart.view': 'View order',
     'cart.close': 'Close',
     'cart.note': 'Delivery, collection time and payment are chosen in the next step.',
+    'cart.mailSubject': 'Online order',
+    'cart.mailType': 'Collection or delivery',
     'cart.error': 'The order could not be sent. Please try again.',
+    'cart.unavailable': 'No longer available: {items}. Please remove it from your order and try again.',
     'cart.errorOffline': 'No connection to the ordering system. Please check your internet connection.',
 
     'allergens.title': 'Allergens',
@@ -1115,7 +1124,10 @@ const DICT = {
     'cart.view': 'Bestelling bekijken',
     'cart.close': 'Sluiten',
     'cart.note': 'Bezorging, afhaaltijd en betaling kiest u in de volgende stap.',
+    'cart.mailSubject': 'Online bestelling',
+    'cart.mailType': 'Afhalen of bezorging',
     'cart.error': 'De bestelling kon niet worden verstuurd. Probeer het opnieuw.',
+    'cart.unavailable': 'Niet meer beschikbaar: {items}. Verwijder het uit uw bestelling en probeer het opnieuw.',
     'cart.errorOffline': 'Geen verbinding met het bestelsysteem. Controleer uw internetverbinding.',
 
     'allergens.title': 'Allergenen',

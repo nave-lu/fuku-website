@@ -10,8 +10,9 @@
  *
  * Läuft vollständig auf dem Server von fuku.lu, ohne fremde Dienste.
  *
- * Automatisch – Cronjob in Hostinger (hPanel → Erweitert → Cron-Jobs):
- *   Typ PHP, Befehl  public_html/menu-abgleich.php,  alle 15 Minuten
+ * Automatisch – Cronjob in Hostinger (hPanel → Advanced → Cron Jobs):
+ *   Typ PHP, alle 15 Minuten, Befehl  domains/fuku.lu/public_html/menu-abgleich.php
+ *   (bei älteren Konten  public_html/menu-abgleich.php – siehe README)
  *
  * Sofort – nach einer Änderung in WooCommerce im Browser öffnen:
  *   https://fuku.lu/menu-abgleich.php

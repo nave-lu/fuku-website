@@ -33,8 +33,10 @@ tools/              check-i18n.mjs · check-config.mjs · make-map.py
 neu/                Neues Design (Arbeitskopie, kommt beim Livegang
                     per tools/paket.sh neu ins Hauptverzeichnis)
 
-.htaccess           Header, saubere URLs und WordPress-Regeln (Apache/LiteSpeed)
-_headers            Dasselbe für Netlify / Cloudflare Pages
+wordpress/htaccess-block.txt  Regeln für public_html/.htaccess auf fuku.lu
+                    (Startseite, saubere URLs, Weiterleitungen, Header)
+wordpress/kasse.css Aussehen von Warenkorb, Kasse und Kundenkonto
+_headers            Header für Netlify / Cloudflare Pages
 ```
 
 ---
@@ -46,8 +48,8 @@ WordPress-Backend** gepflegt. Die Website übernimmt Änderungen von selbst,
 und zwar vollständig auf dem Server von fuku.lu, ohne GitHub oder andere
 fremde Dienste:
 
-- **Automatisch:** Cronjob in Hostinger (hPanel → Erweitert → Cron-Jobs),
-  Typ **PHP**, Befehl `public_html/menu-abgleich.php`, alle 15 Minuten.
+- **Automatisch:** Cronjob in Hostinger, alle 15 Minuten (Anleitung unter
+  „Veröffentlichen“, Schritt 6).
 - **Sofort:** nach einer Änderung in WooCommerce `https://fuku.lu/menu-abgleich.php`
   im Browser öffnen. Die Seite meldet, ob sich etwas geändert hat. Zum Schutz
   des Servers geht das höchstens alle zwei Minuten.
@@ -188,24 +190,16 @@ Warenkorb, Anmeldung, Kasse und Kundenkonto bleiben WordPress-Seiten
 Farben, Schriften, runde Knöpfe, Karten für Warenkorb, Summen und
 Kassenformular, die Anmeldemaske (Plugin Easy Login) und die Kopfleiste.
 
-1. In WordPress **Design → Customizer → Zusätzliches CSS** öffnen.
-2. Den kompletten Inhalt von `wordpress/kasse.css` einfügen und
-   **Veröffentlichen**. Vorher vorhandenes CSS dort nicht löschen, sondern
-   die neue Datei darunter setzen.
-3. Die Schriften kommen über `@import url('/assets/fonts/fonts.css')` von
-   der neuen Website. Die Datei muss also nach dem Hochladen der neuen Seiten
-   eingefügt werden, sonst erscheinen Ersatzschriften.
-4. **Menü in der Kopfleiste** (Design → Menüs, Hauptmenü): Einträge auf
-   Startseite `/`, Karte & Bestellen `/bestellen`, Reservieren `/reservieren`
-   und Kontakt `/kontakt` umstellen. Die alten Einträge („Kommandant“,
-   Kategorien-Menü) entfernen. Namen wie „Heim“ oder „Panier“ entstehen,
-   weil GTranslate die Menüwörter maschinell übersetzt. Nach dem Umstellen
-   das Menü einmal in jeder Sprache ansehen.
-5. **Prüfen:** `/cart/` mit einem Artikel, `/my-account/` abgemeldet,
-   dann eine Testbestellung bis zur Zahlungsseite und zur
-   Bestellbestätigung, jeweils am Computer und am Handy.
+Eingefügt wird sie unter **Design → Anpassen → Zusätzliches CSS**, das
+Menü der Kopfleiste unter **Design → Menüs** – Schritt für Schritt in
+„Veröffentlichen“, Schritt 7. Die Schriften kommen über
+`@import url('/assets/fonts/fonts.css')` von der neuen Website; das CSS
+deshalb erst nach dem Hochladen der neuen Seiten einfügen, sonst erscheinen
+Ersatzschriften. Namen wie „Heim“ oder „Panier“ im Menü entstehen, weil
+GTranslate die Menüwörter maschinell übersetzt.
 
-Rückgängig machen: den eingefügten Block im Customizer wieder löschen.
+Rückgängig machen: den eingefügten Block unter „Zusätzliches CSS“ wieder
+löschen.
 
 ---
 
@@ -246,8 +240,8 @@ Formular Zeiten anbieten, die der Server anschliessend ablehnt.
 3. Die Anfrage wird nach `_reservierungen/reservierungen-JJJJ-MM.csv`
    geschrieben, **bevor** die E-Mails rausgehen. Klemmt der Mailversand,
    ist die Reservierung trotzdem festgehalten.
-4. Eine E-Mail geht an `info@fuku.lu` (Antwortadresse ist der Gast), eine
-   Eingangsbestätigung an den Gast – in dessen Sprache.
+4. Eine E-Mail geht an `info@fuku.lu`. Nur wenn sie rausging, bekommt der
+   Gast eine Eingangsbestätigung in seiner Sprache.
 5. Der Gast sieht eine Referenznummer.
 
 ### Bestätigen oder ablehnen
@@ -261,6 +255,12 @@ Sie öffnen eine kleine Seite mit allen Angaben und einem Feld für eine
 freiwillige Nachricht an den Gast („Leider ausgebucht – 19:30 wäre frei“).
 Erst der Knopf auf dieser Seite entscheidet: Manche Mailprogramme rufen
 Links zur Virenprüfung vorab auf, das darf nichts auslösen.
+
+Ein dritter Knopf, **Write to guest**, öffnet eine leere Mail an den Gast.
+„Antworten“ auf die Mail ans Restaurant geht bewusst an `info@fuku.lu`
+und nicht an den Gast: Die Antwort würde die beiden Knöpfe mitzitieren,
+und der Gast könnte seine Reservierung selbst bestätigen. Diese Mail darum
+auch nie an Gäste weiterleiten.
 
 Danach bekommt der Gast sofort eine E-Mail in seiner Sprache, Antworten
 darauf gehen an `info@fuku.lu`. Ein zweiter Klick zeigt nur noch, wann
@@ -493,62 +493,311 @@ ausliefert und kein PHP ausführt:
 Das alles funktioniert erst, wenn die Dateien auf dem Hoster von fuku.lu liegen.
 
 `robots.txt` sperrt die Vorschau für Suchmaschinen aus, damit sie der echten
-Seite keine Konkurrenz macht. **Diese Datei vor dem Umzug auf fuku.lu
-ersatzlos löschen**, sonst verschwindet die Website aus Google.
+Seite keine Konkurrenz macht. `tools/paket.sh` lässt sie deshalb weg: Sie
+darf **nie** auf fuku.lu hochgeladen werden, sonst verschwindet die Website
+aus Google.
 
 ---
 
 ## Veröffentlichen
 
-Die Website liegt im selben Hauptverzeichnis wie WordPress. WordPress wird
-dafür **nicht** verschoben, die neue `index.html` übernimmt nur die
-Startadresse:
+Die neue Website liegt im selben Ordner wie WordPress (`public_html`).
+WordPress wird **nicht** verschoben und nicht verändert, die neuen Seiten
+übernehmen nur die Startadresse und ihre eigenen Adressen:
 
 | Adresse | Wer antwortet |
 | --- | --- |
-| `/`, `/bestellen`, `/reservieren`, `/kontakt` | die neuen Seiten |
+| `/`, `/bestellen`, `/reservieren`, `/kontakt`, `/impressum`, `/datenschutz`, `/cookies` | die neuen Seiten |
 | `/checkout/`, `/cart/`, `/my-account/`, `/wp-json/`, `/wp-admin/` | WordPress |
-| `/?wc-ajax=…`, `/?wc-api=…`, `/?s=…`, POST an `/` | WordPress (Kasse, Zahlungsanbieter, Suche) |
-| alle übrigen alten Seiten (`/reservations/` …) | WordPress |
+| `/?wc-ajax=…`, `/?wc-api=…`, `/?s=…`, POST an `/`, Customizer-Vorschau | WordPress (Kasse, Zahlungsanbieter, Suche) |
+| `/menu/`, `/shop/`, `/product/…`, `/reservations/`, `/contact/` … | Weiterleitung (301) auf die neuen Seiten |
+| alle übrigen alten Seiten | WordPress |
 
-### Schritte
+Dauer: etwa 45 Minuten. Am besten an einem Montag (Ruhetag), dann bestellt
+niemand gerade.
 
-1. **Paket bauen:** `tools/paket.sh` (Design im Hauptverzeichnis) oder
-   `tools/paket.sh neu` (neues Design aus `neu/`). Es entsteht
-   `fuku-upload.zip` mit genau den Dateien für den Server, einschliesslich der
-   versteckten `.htaccess`-Dateien. `robots.txt`, `README.md`, `tools/`,
-   `.github/` und die Word-Datei sind bewusst nicht dabei.
-2. **Sichern:** WordPress-Backup in hPanel anlegen und die bestehende
-   `.htaccess` aus `public_html/` herunterladen.
-3. **`.htaccess` vergleichen.** Die Datei aus diesem Projekt enthält den
-   Standardblock `# BEGIN WordPress` bereits. Stehen in der alten Datei
-   weitere Blöcke (z. B. von Plugins oder Hostinger), diese in die neue
-   übernehmen. Fehlt der WordPress-Block, sind Kasse, Store API und Admin
-   nicht mehr erreichbar.
-4. **Hochladen:** `fuku-upload.zip` im Dateimanager nach `public_html/`
-   hochladen und dort entpacken. WordPress bleibt unverändert liegen.
-5. **Cronjob für die Speisekarte anlegen** (siehe „Speisekarte aktualisieren“).
-6. **CDN-Cache leeren** (hPanel → Website → CDN), sonst sehen Besucher
-   noch eine Weile die alte Startseite.
-7. **Prüfen:** `fuku.lu/` zeigt die neue Startseite, `fuku.lu/wp-admin/` und
-   `fuku.lu/my-account/` die gewohnten WordPress-Seiten, `fuku.lu/menu/`
-   leitet auf `/bestellen` weiter. Danach eine Testbestellung bis zur
-   Bestätigungsmail durchspielen und anschliessend in WooCommerce stornieren.
-8. **Kasse anpassen:** `wordpress/kasse.css` im Customizer einfügen und das
-   Menü umstellen (siehe „Kasse im neuen Look“).
+> **Tipp:** hPanel für diese Sitzung auf Englisch stellen (Profilbild oben
+> rechts → Sprache). Die Bezeichnungen unten stammen aus der englischen
+> Oberfläche; die deutschen Namen der Hostinger-Menüs sind nicht überall
+> gleich. WordPress-Bezeichnungen stehen auf Deutsch, wie im WP-Admin.
 
-Alte WordPress-Adressen leitet die `.htaccess` dauerhaft (301) weiter:
-`/menu/`, `/shop/`, `/product/…` und `/product-category/…` → `/bestellen`,
-`/reservations/` → `/reservieren`, `/contact/` → `/kontakt`,
-`/privacy-policy/` → Datenschutz, `/cookie-policy/` → Cookie-Richtlinie.
+### 1. Paket bauen (am Mac, im Projektordner)
 
-Speichert jemand in WordPress die Permalinks neu, erneuert WordPress nur den
-Block zwischen `BEGIN WordPress` und `END WordPress`; die Regeln für die neuen
-Seiten darüber bleiben stehen.
+```bash
+bash tools/paket.sh
+```
 
-Die Weiterleitung von `/` an WordPress bei bestimmten Parametern ist wichtig:
-WooCommerce schickt während der Kasse Anfragen an `/?wc-ajax=…` und
-Zahlungsanbieter melden Zahlungen an `/?wc-api=…`. Würde dort die statische
-Startseite antworten, bliebe die Bestellung beim Bezahlen hängen.
-Werbe-Parameter wie `?fbclid=` oder `?utm_source=` zeigen weiterhin die neue
-Startseite.
+Es entstehen zwei Dateien im Projektordner:
+
+- `fuku-upload.zip` – die Website (ca. 1,2 MB, 59 Dateien)
+- `fuku-htaccess-block.txt` – die Regeln für die `.htaccess` auf dem Server
+
+Das Skript bricht ab, wenn ein Link, eine Übersetzung, die Konfiguration
+oder eine PHP-Datei nicht stimmt. Nur weitermachen, wenn am Ende
+„✓ fuku-upload.zip“ steht.
+
+### 2. Sichern
+
+1. **hpanel.hostinger.com** → oben **Websites** → bei *fuku.lu* auf
+   **Manage** (Website verwalten).
+2. Linke Leiste **Files → Backups** → Tab **Manage backups** → Karte
+   **Manual backups** → **Create backup** → **Continue**.
+   Geht nur ab dem Business-Tarif und höchstens einmal in 24 Stunden.
+   Steht dort „Locked“, reicht der nächste Punkt.
+3. Linke Leiste **Files → File Manager** → Ordner **`public_html`**
+   doppelklicken → Rechtsklick auf **`.htaccess`** → **Download**. Die Datei
+   auf dem Mac als `htaccess-alt.txt` aufheben. Damit lässt sich jederzeit
+   zurück (siehe „Zurück zum alten Stand“).
+
+Den Pfad oben im Dateimanager notieren. Er endet normalerweise auf
+`domains/fuku.lu/public_html`, bei älteren Konten direkt auf `public_html`.
+Er wird in Schritt 6 gebraucht.
+
+### 3. Regeln in die `.htaccess` einfügen
+
+Zuerst die Regeln, dann die Dateien: So bleibt die alte Startseite stehen,
+bis die neuen Dateien da sind, und die Kasse funktioniert in jedem Moment.
+
+1. Im **File Manager** in `public_html` die Datei **`.htaccess`**
+   doppelklicken. Der Editor öffnet sich.
+2. Die Zeile **`# BEGIN WordPress`** suchen. Den Cursor an den Anfang dieser
+   Zeile setzen und einmal **Enter** drücken.
+3. In die neue Leerzeile den **ganzen Inhalt** von `fuku-htaccess-block.txt`
+   einfügen, von `# BEGIN Fuku` bis `# END Fuku`.
+4. Alles andere unverändert lassen: oben die Blöcke von LiteSpeed
+   (`# BEGIN LSCACHE` …, `# BEGIN NON_LSCACHE` …), darunter
+   `# BEGIN WordPress` … `# END WordPress`.
+5. Speichern:
+   - **Neuer Dateimanager** (oben rechts ein Knopf **Deploy**): auf
+     **Deploy** klicken. Erst dann ist die Änderung aktiv; Cmd+S speichert
+     hier nicht. Die Zahl neben „Deploy“ verschwindet danach.
+   - **Alter Dateimanager** (kein Deploy-Knopf): Disketten-Symbol **Save**.
+6. Kurz prüfen: `https://fuku.lu/` zeigt noch die **alte** Startseite (richtig
+   so), `https://fuku.lu/wp-admin/` öffnet WordPress. Kommt „500 Internal
+   Server Error“: `.htaccess` wieder öffnen, den Block von `# BEGIN Fuku` bis
+   `# END Fuku` löschen, speichern, und den eingefügten Text mit
+   `fuku-htaccess-block.txt` vergleichen (meist fehlt beim Kopieren ein
+   Stück am Anfang oder Ende).
+
+Fragt der neue Dateimanager „Keep server version / Replace server version“,
+hat LiteSpeed die Datei in der Zwischenzeit selbst geändert: **Keep server
+version** wählen und den Block noch einmal einfügen.
+
+### 4. Website hochladen und entpacken
+
+1. Im **File Manager** in `public_html` oben **Upload → Upload files**.
+   Prüfen, dass bei „To“ `public_html` steht. `fuku-upload.zip` auswählen.
+   Fragt er nach einer vorhandenen Datei: **Replace**. Warten, bis der
+   Upload fertig ist, vorher die Seite nicht verlassen.
+2. Rechtsklick auf **`fuku-upload.zip`** → **Extract to** → **Here,
+   replacing existing files** → **Extract and replace**.
+   - Nicht „Here“ allein und nicht „Select folder…“ wählen: Beides legt
+     einen Unterordner an.
+   - Im alten Dateimanager: Rechtsklick → **Extract**, als Ziel
+     `public_html` bzw. `.` angeben und „Overwrite existing files“
+     anhaken. Landen die Dateien trotzdem in einem Unterordner
+     `fuku-upload`: diesen öffnen, alles markieren, **Move** nach
+     `public_html`, den leeren Ordner löschen.
+3. Prüfen: In `public_html` liegen jetzt **direkt** `index.html`,
+   `bestellen.html`, `reservieren.html`, `kontakt.html`, `impressum.html`,
+   `datenschutz.html`, `cookies.html`, `sitemap.xml`, `reservierung.php`,
+   `reservierung-antwort.php`, `menu-abgleich.php` und die Ordner `assets`,
+   `data`, `_reservierungen` – neben `wp-admin`, `wp-content`, `index.php`
+   und `.htaccess` von WordPress.
+4. Rechtsklick auf **`fuku-upload.zip`** → **Delete**. Sonst kann jeder die
+   ZIP herunterladen.
+
+Ab jetzt antwortet die neue Startseite. Zwischenspeicher zeigen aber evtl.
+noch die alte, darum gleich weiter mit Schritt 5.
+
+### 5. Zwischenspeicher leeren
+
+In dieser Reihenfolge:
+
+1. **WP-Admin** (`https://fuku.lu/wp-admin/`): oben in der schwarzen Leiste
+   mit der Maus auf das **LiteSpeed-Symbol** → **Alle Seiten-Caches leeren**
+   (in „Deutsch (Sie)“: **Alles beseitigen**; englisch: *Purge All*).
+   Alternativ linkes Menü **LiteSpeed Cache → Toolbox** → Tab
+   **Bereinigen** → **Purge All**.
+2. **hPanel** → linke Leiste **Performance → CDN** → Abschnitt „CDN
+   status“ → **Flush cache**. Wirkt nach wenigen Sekunden.
+3. **Privates Fenster** öffnen, `https://fuku.lu/` laden: Die neue Startseite
+   mit der Fotowand erscheint. Ist es noch die alte: hPanel → **Advanced →
+   Cache Manager** → **Purge all**, danach noch einmal **Flush cache** im CDN.
+
+### 6. Cronjob für die Speisekarte anlegen
+
+Damit Änderungen aus WooCommerce (Preise, Gerichte, Fotos, Mittagsmenü)
+von selbst auf die Website kommen.
+
+1. hPanel → linke Leiste **Advanced → Cron Jobs**.
+2. Bei „Create a New Cron Job“ als Typ **PHP** wählen.
+3. Im Feld **Command to Run** steht vorne grau und fest
+   `/usr/bin/php /home/u…/`. Dahinter nur den Rest eintippen:
+   - Pfad aus Schritt 2 endet auf `domains/fuku.lu/public_html`:
+     `domains/fuku.lu/public_html/menu-abgleich.php`
+   - Pfad endet direkt auf `/home/u…/public_html`:
+     `public_html/menu-abgleich.php`
+   - Endet das graue Feld schon auf `…/domains/fuku.lu/`: nur
+     `public_html/menu-abgleich.php`
+4. Zeit: **Minute** `*/15` (bzw. „Every 15 minutes“, falls angeboten),
+   **Hour**, **Day**, **Month**, **Weekday** jeweils „Every … (*)“.
+   **Save**.
+5. In der Liste darunter muss in der Spalte „Time“ `*/15 * * * *` stehen.
+6. Jetzt einmal von Hand abgleichen: `https://fuku.lu/menu-abgleich.php`
+   im Browser öffnen. Die Seite meldet z. B. „Speisekarte ist aktuell“
+   oder wie viele Gerichte geschrieben wurden.
+7. Nach 15 Minuten in der Liste beim Job **View Output** öffnen. Dort steht
+   eine Zeile mit Datum und dem Ergebnis. Steht dort „Could not open input
+   file“, stimmt der Pfad nicht: Job löschen (ändern geht nicht) und mit
+   der anderen Variante aus Punkt 3 neu anlegen. Sicherer Ausweg: Typ
+   **Custom** mit dem vollen Befehl
+   `/usr/bin/php /home/uXXXXXXXXX/domains/fuku.lu/public_html/menu-abgleich.php`
+   (die u-Nummer steht unter **Files → FTP Accounts**).
+
+### 7. Kasse im neuen Look und Menü (WP-Admin)
+
+1. Diese Adresse öffnen – das ist **Design → Anpassen**, gleich mit dem
+   Warenkorb in der Vorschau:
+   `https://fuku.lu/wp-admin/customize.php?url=https://fuku.lu/cart/`
+2. In der linken Leiste unter „Kern“ bzw. „Core“ auf **Zusätzliches CSS**.
+   Vorhandenes CSS stehen lassen, darunter den **kompletten Inhalt** von
+   `wordpress/kasse.css` einfügen → oben **Veröffentlichen**.
+3. **Design → Menüs** → das Hauptmenü auswählen. Unter **Individuelle
+   Links** vier Einträge anlegen: `/` „Startseite“, `/bestellen` „Karte &
+   Bestellen“, `/reservieren` „Reservieren“, `/kontakt` „Kontakt“. Die alten
+   Einträge („Kommandant“, Kategorien) entfernen → **Menü speichern**.
+4. Danach `https://fuku.lu/cart/` mit einem Artikel im Warenkorb in jeder
+   Sprache ansehen (GTranslate übersetzt die Menüwörter maschinell).
+
+Rückgängig: den eingefügten Block unter „Zusätzliches CSS“ wieder löschen.
+
+### 8. E-Mail-Versand prüfen (hPanel)
+
+Reservierungen gehen an `info@fuku.lu` und werden von dort verschickt.
+
+1. hPanel → oben **Emails** → E-Mail-Tarif von *fuku.lu* → **Mailboxes**:
+   `info@fuku.lu` muss in der Liste stehen.
+2. Im selben Bereich **Domain settings**: MX, SPF, DKIM und DMARC sollen
+   als verbunden (grün) angezeigt sein. Fehlt etwas und liegt das DNS bei
+   Hostinger: **Connect automatically**.
+3. Empfohlen, damit Mails nicht im Spam landen: in WordPress das Plugin
+   **WP Mail SMTP** installieren (**Plugins → Installieren**) und dort
+   „Other SMTP“ mit `smtp.hostinger.com`, Port 465, SSL, Benutzer
+   `info@fuku.lu` einrichten. Das Passwort des Postfachs trägst du selbst
+   ein. Die Reservierung nutzt diese Einstellung automatisch, die
+   WooCommerce-Mails auch.
+
+### 9. Alles prüfen
+
+Im **privaten Fenster**, am Computer und am Handy:
+
+| Adresse | Erwartet |
+| --- | --- |
+| `https://fuku.lu/` | neue Startseite mit Fotowand, Sprachwahl DE/FR/EN/NL |
+| `https://www.fuku.lu/` | springt auf `https://fuku.lu/` |
+| `https://fuku.lu/menu/`, `/shop/` | springt auf `/bestellen` |
+| `https://fuku.lu/reservations/`, `/contact/` | springt auf `/reservieren` bzw. `/kontakt` |
+| `https://fuku.lu/bestellen/` | springt auf `/bestellen` |
+| `https://fuku.lu/wp-admin/`, `/my-account/` | WordPress wie bisher |
+| `https://fuku.lu/_reservierungen/` | „Forbidden“ (gesperrt, richtig so) |
+| `https://fuku.lu/sitemap.xml` | Liste der neuen Seiten |
+
+Im Terminal am Mac:
+
+```bash
+curl -sI https://fuku.lu/ | grep -iE "^(HTTP|cache-control|x-litespeed-cache)"
+```
+
+Erwartet: `HTTP/2 200` und `cache-control: no-cache, must-revalidate`,
+**keine** Zeile `x-litespeed-cache` (die Startseite ist jetzt eine
+statische Datei).
+
+```bash
+curl -s -o /dev/null -w "%{content_type}\n" "https://fuku.lu/?wc-ajax=get_refreshed_fragments"
+```
+
+Erwartet: `application/json` – die Kasse erreicht WordPress weiterhin.
+Steht dort `text/html`, fehlt der `.htaccess`-Block oder steht an der
+falschen Stelle.
+
+```bash
+curl -sI https://fuku.lu/data/menu.json | grep -iE "^(HTTP|cache-control)"
+```
+
+Erwartet: `cache-control: no-cache, must-revalidate` – neue Preise kommen
+sofort an.
+
+Dann die beiden echten Abläufe:
+
+- **Testbestellung:** `/bestellen` → ein Gericht in den Warenkorb →
+  **Zur Kasse** → anmelden → Abholzeit wählen → bestellen. Die
+  Bestellbestätigung muss per Mail kommen. Danach in **WooCommerce →
+  Bestellungen** die Bestellung öffnen und auf **Storniert** setzen.
+- **Testreservierung:** `/reservieren` → Termin nächste Woche, eigene
+  E-Mail-Adresse. `info@fuku.lu` bekommt „New table reservation“ (auch im
+  Spam-Ordner nachsehen), du die Eingangsbestätigung. In der Mail ans
+  Restaurant **Decline** → Nachricht „Test“ → absenden. Die Absage kommt
+  bei dir an.
+
+### 10. Aufräumen in WordPress
+
+- **Seiten** → „Aperçu Nouveau Design“ → **In den Papierkorb**. Die Adresse
+  leitet schon auf die Startseite weiter.
+- Die alte Reservierungsseite `/reservations/` (WPForms) wird nicht mehr
+  erreicht; das Formular-Plugin kann bei Gelegenheit deaktiviert werden.
+- Tippfehler im Katalog korrigieren (siehe „Offene Punkte“), danach
+  `https://fuku.lu/menu-abgleich.php` öffnen.
+- **Anmeldung an der Kasse bleibt Pflicht** (Wunsch des Restaurants).
+  Wer bestellt, meldet sich an oder registriert sich; der Warenkorb von
+  der Website bleibt dabei erhalten. Unter **WooCommerce → Einstellungen →
+  Konten und Datenschutz** das Häkchen **„Bezahlen als Gast“ aktivieren**
+  also **nicht** setzen.
+
+### Zurück zum alten Stand
+
+Falls nach dem Livegang etwas Grundlegendes nicht stimmt:
+
+1. **File Manager** → `public_html` → `.htaccess` öffnen, den Block von
+   `# BEGIN Fuku` bis `# END Fuku` löschen → **Deploy** (bzw. Save).
+   Oder den Inhalt von `htaccess-alt.txt` aus Schritt 2 komplett einsetzen.
+2. `index.html` in `public_html` umbenennen (z. B. in `index-neu.html`).
+   Dann antwortet unter `/` wieder WordPress.
+3. Zwischenspeicher leeren wie in Schritt 5.
+
+Ein Hostinger-Backup aus Schritt 2 lässt sich unter **Files → Backups** →
+Tab **Restore and download** zurückspielen. Das überschreibt aber alle
+Dateien, und wer die Datenbank mit zurückspielt, verliert auch die
+Bestellungen seit dem Backup – nur im Notfall.
+
+### Später: Änderungen an der Website hochladen
+
+1. Änderungen in `neu/` machen. Bei geänderten CSS- oder JS-Dateien die
+   Versionsnummer `?v=…` in allen HTML-Dateien hochzählen, sonst
+   zeigen Browser bis zu einer Stunde die alte Fassung.
+2. `bash tools/paket.sh`, dann Schritt 4 (hochladen, entpacken mit
+   „replacing existing files“, ZIP löschen) und Schritt 5 (Zwischenspeicher).
+3. Die `.htaccess` muss dafür **nicht** noch einmal angefasst werden.
+
+Änderungen an Gerichten, Preisen und Fotos macht das Restaurant weiter in
+WooCommerce. Sie erscheinen nach spätestens 15 Minuten, sofort nach Aufruf
+von `https://fuku.lu/menu-abgleich.php`.
+
+### Hintergrund zu den Regeln
+
+Speichert jemand in WordPress die Permalinks neu (**Einstellungen →
+Permalinks → Änderungen speichern**), erneuert WordPress nur den Block
+zwischen `BEGIN WordPress` und `END WordPress`; LiteSpeed erneuert nur
+seine eigenen Blöcke. Der Block `BEGIN Fuku` bleibt stehen.
+
+Die Weiterleitung von `/` an WordPress bei bestimmten Parametern ist
+wichtig: WooCommerce schickt während der Kasse Anfragen an `/?wc-ajax=…`,
+Zahlungsanbieter melden Zahlungen an `/?wc-api=…`. Würde dort die
+statische Startseite antworten, bliebe die Bestellung beim Bezahlen hängen.
+Werbe-Parameter wie `?fbclid=` oder `?utm_source=` zeigen weiterhin die
+neue Startseite.
+
+`robots.txt` aus dem Projekt ist **nicht** im Paket: Sie sperrt nur die
+Vorschau auf GitHub Pages für Suchmaschinen. Auf fuku.lu liefert WordPress
+(AIOSEO) weiter seine eigene. Die `sitemap.xml` aus dem Paket ersetzt die
+von AIOSEO unter derselben Adresse und listet die neuen Seiten.

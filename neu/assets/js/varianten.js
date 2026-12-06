@@ -173,17 +173,11 @@ function zeige(option) {
 }
 
 if (hero && buehne) {
-  const start = new URLSearchParams(location.search).get('option');
+  // Auf fuku.lu ist die Variante fest (data-fest, setzt tools/paket.sh):
+  // kein Umschalter, und ?option=… wird ignoriert.
+  const fest = hero.hasAttribute('data-fest');
+  const start = fest ? null : new URLSearchParams(location.search).get('option');
   const option = OPTIONEN.has(start) ? start : hero.dataset.variant;
-
-  document.body.insertAdjacentHTML(
-    'beforeend',
-    `<nav class="hv-switch" aria-label="Varianten des Kopfbereichs">
-      ${[...OPTIONEN]
-        .map(([n, name]) => `<button type="button" data-option="${n}">${n in BAUEN ? `<b>${n}</b> ` : ''}${name}</button>`)
-        .join('')}
-    </nav>`,
-  );
 
   buehne.addEventListener('click', (e) => {
     const foto = e.target.closest('[data-dish]');
@@ -192,12 +186,23 @@ if (hero && buehne) {
     location.href = `bestellen.html#gericht-${foto.dataset.dish}`;
   });
 
-  document.querySelector('.hv-switch').addEventListener('click', (e) => {
-    const knopf = e.target.closest('[data-option]');
-    if (!knopf) return;
-    history.replaceState(null, '', `?option=${knopf.dataset.option}`);
-    zeige(knopf.dataset.option);
-  });
+  if (!fest) {
+    document.body.insertAdjacentHTML(
+      'beforeend',
+      `<nav class="hv-switch" aria-label="Varianten des Kopfbereichs">
+        ${[...OPTIONEN]
+          .map(([n, name]) => `<button type="button" data-option="${n}">${n in BAUEN ? `<b>${n}</b> ` : ''}${name}</button>`)
+          .join('')}
+      </nav>`,
+    );
+
+    document.querySelector('.hv-switch').addEventListener('click', (e) => {
+      const knopf = e.target.closest('[data-option]');
+      if (!knopf) return;
+      history.replaceState(null, '', `?option=${knopf.dataset.option}`);
+      zeige(knopf.dataset.option);
+    });
+  }
 
   zeige(option);
 }

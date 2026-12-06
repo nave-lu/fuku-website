@@ -162,6 +162,16 @@ function sendeMail(string $an, string $betreff, string $text, string $antwortAn 
         return $ok;
     }
 
+    // mail() übernimmt Kopfzeilen unverändert: Umlaute im Namen kodieren
+    $kopf = array_map(
+        static fn (string $zeile): string => preg_replace_callback(
+            '/^(From|Reply-To): (.*[^\x20-\x7E].*) <([^>]+)>$/u',
+            static fn (array $m): string => sprintf('%s: =?UTF-8?B?%s?= <%s>', $m[1], base64_encode($m[2]), $m[3]),
+            $zeile,
+        ) ?? $zeile,
+        $kopf,
+    );
+
     $kopf[] = 'MIME-Version: 1.0';
     if ($html === '') {
         $kopf[] = 'Content-Type: text/plain; charset=UTF-8';
@@ -262,8 +272,11 @@ if (!is_array($eingabe)) {
     fehler('invalid_json');
 }
 
-/** Holt ein Feld als getrimmten String. */
-function feld(array $quelle, string $name, int $maxLaenge = 200): string
+/**
+ * Holt ein Feld als getrimmten String. Zeilenumbrüche bleiben nur, wo sie
+ * hingehören (Hinweis); Name und Telefon stehen in Betreffzeilen und CSV.
+ */
+function feld(array $quelle, string $name, int $maxLaenge = 200, bool $mehrzeilig = false): string
 {
     $wert = $quelle[$name] ?? '';
     if (!is_scalar($wert)) {
@@ -271,6 +284,9 @@ function feld(array $quelle, string $name, int $maxLaenge = 200): string
     }
     // Steuerzeichen entfernen – schützt die Kopfzeilen der E-Mail.
     $sauber = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) $wert);
+    if (!$mehrzeilig && $sauber !== null) {
+        $sauber = preg_replace('/[\t\r\n]+/u', ' ', $sauber);
+    }
     // Bei ungültigem UTF-8 liefert preg_replace null – dann verwerfen.
     return kuerze(trim($sauber ?? ''), $maxLaenge);
 }
@@ -314,7 +330,7 @@ $telefon  = feld($eingabe, 'phone', 40);
 $datum    = feld($eingabe, 'date', 10);
 $uhrzeit  = feld($eingabe, 'time', 5);
 $personen = (int) ($eingabe['guests'] ?? 0);
-$hinweis  = feld($eingabe, 'notes', 1000);
+$hinweis  = feld($eingabe, 'notes', 1000, true);
 $sprache  = in_array($eingabe['lang'] ?? '', ['de', 'fr', 'en', 'nl'], true)
     ? (string) $eingabe['lang']
     : 'de';
@@ -356,7 +372,9 @@ $zone  = new DateTimeZone(ZEITZONE);
 $jetzt = new DateTimeImmutable('now', $zone);
 
 $termin = DateTimeImmutable::createFromFormat('Y-m-d H:i', $datum . ' ' . $uhrzeit, $zone);
-if (!$termin || $termin->format('Y-m-d') !== $datum) {
+// Auch die Uhrzeit muss genau so wieder herauskommen: „12:75“ würde PHP
+// sonst still zu 13:15 machen.
+if (!$termin || $termin->format('Y-m-d') !== $datum || $termin->format('H:i') !== $uhrzeit) {
     fehler('invalid_datetime');
 }
 
@@ -365,7 +383,9 @@ if ($termin < $jetzt->modify('+' . VORLAUF_MINUTEN . ' minutes')) {
     fehler('too_soon');
 }
 
-if ($termin > $jetzt->modify('+' . MAX_TAGE_IM_VORAUS . ' days')) {
+// Nach Kalendertagen wie im Formular: Der letzte angebotene Tag gilt
+// ganz, nicht nur bis zur aktuellen Uhrzeit.
+if ($termin->format('Y-m-d') > $jetzt->modify('+' . MAX_TAGE_IM_VORAUS . ' days')->format('Y-m-d')) {
     fehler('too_far');
 }
 
@@ -410,6 +430,20 @@ $linkNein = $link . '&a=nein';
 
 $hinweisTeam = $hinweis !== '' ? $hinweis : '–';
 
+$betreffGast = [
+    'de' => 'Ihre Reservierungsanfrage bei Restaurant Fuku',
+    'fr' => 'Votre demande de réservation au Restaurant Fuku',
+    'en' => 'Your reservation request at Restaurant Fuku',
+    'nl' => 'Uw reserveringsaanvraag bij Restaurant Fuku',
+][$sprache];
+
+// Die Mail ans Restaurant enthält die Knöpfe. Ein „Antworten“ an den Gast
+// würde sie mitzitieren, und der Gast könnte sich selbst bestätigen. Darum
+// geht „Antworten“ an info@fuku.lu, und an den Gast schreibt man über einen
+// eigenen Knopf mit leerer Mail.
+$linkGast = 'mailto:' . str_replace('%40', '@', rawurlencode($email))
+    . '?subject=' . rawurlencode('Re: ' . $betreffGast);
+
 $betreffTeam = sprintf('Reservation %s · %s · %d %s (%s)', $termin->format('D j M'), $uhrzeit, $personen, $personen === 1 ? 'guest' : 'guests', $referenz);
 
 $textTeam = <<<TEXT
@@ -432,7 +466,10 @@ Confirm:    {$linkJa}
 Decline:    {$linkNein}
 
 The guest then automatically receives an email in their language ({$spracheTeam}).
-Or simply reply to this email – it goes straight to the guest.
+
+Write to the guest: {$email}
+Please write a new email and do not forward this one:
+it contains the confirm and decline links.
 TEXT;
 
 $zeile = static function (string $titel, string $wert): string {
@@ -457,18 +494,12 @@ $htmlTeam = '<!doctype html><html lang="en"><body style="margin:0;padding:24px;b
     . '</table>'
     . $knopf($linkJa, 'Confirm', '#2f7a53')
     . $knopf($linkNein, 'Decline', '#ae2f1c')
+    . $knopf($linkGast, 'Write to guest', '#7d6e65')
     . '<p style="margin:12px 0 0;color:#7d6e65;font-size:13px">The guest then automatically receives an email in their language (' . h($spracheTeam) . '). '
-    . 'Or simply reply to this email – it goes straight to the guest.</p>'
+    . 'To write to the guest, use “Write to guest” – please do not forward this email, it contains the confirm and decline links.</p>'
     . '</div></body></html>';
 
 /* --- Eingangsbestätigung an den Gast -------------------------------- */
-
-$betreffGast = [
-    'de' => 'Ihre Reservierungsanfrage bei Restaurant Fuku',
-    'fr' => 'Votre demande de réservation au Restaurant Fuku',
-    'en' => 'Your reservation request at Restaurant Fuku',
-    'nl' => 'Uw reserveringsaanvraag bij Restaurant Fuku',
-][$sprache];
 
 $textGast = [
     'de' => <<<TEXT
@@ -546,6 +577,16 @@ TEXT,
 $logDatei = LOG_VERZEICHNIS . '/reservierungen-' . $jetzt->format('Y-m') . '.csv';
 $neu      = !file_exists($logDatei);
 
+/**
+ * Excel liest Zellen, die mit = + - @ beginnen, als Formel: Telefonnummern
+ * wie „+352 …“ erschienen als Fehler, und ein Name wie „=HYPERLINK(…)“
+ * würde ausgeführt. Ein vorangestelltes Hochkomma macht daraus Text.
+ */
+function alsText(string $wert): string
+{
+    return preg_match('/^[=+\-@\t\r]/', $wert) === 1 ? "'" . $wert : $wert;
+}
+
 if ($zeiger = @fopen($logDatei, 'a')) {
     if (flock($zeiger, LOCK_EX)) {
         if ($neu) {
@@ -557,11 +598,11 @@ if ($zeiger = @fopen($logDatei, 'a')) {
             $datum,
             $uhrzeit,
             $personen,
-            $name,
-            $email,
-            $telefon,
+            alsText($name),
+            alsText($email),
+            alsText($telefon),
             $sprache,
-            $hinweis,
+            alsText($hinweis),
         ], ',', '"', '');
         flock($zeiger, LOCK_UN);
     }
@@ -595,14 +636,23 @@ foreach (glob(ANFRAGEN_VERZEICHNIS . '/*.json') ?: [] as $alt) {
     }
 }
 
-$anTeam = sendeMail(EMPFAENGER, $betreffTeam, $textTeam, sprintf('%s <%s>', $name, $email), $htmlTeam);
+// Zähler der Begrenzung gelten nur für die laufende Stunde
+foreach (glob(LOG_VERZEICHNIS . '/rate-*.txt') ?: [] as $alt) {
+    if (filemtime($alt) < time() - 2 * 3600) {
+        @unlink($alt);
+    }
+}
+
+$anTeam = sendeMail(EMPFAENGER, $betreffTeam, $textTeam, '', $htmlTeam);
+
+// Ohne Mail ans Restaurant bekommt der Gast eine Fehlermeldung – dann
+// darf er auch keine Eingangsbestätigung erhalten.
+if (!$anTeam) {
+    fehler('mail_failed', 502);
+}
 
 // Die Bestätigung an den Gast ist Beiwerk – ihr Scheitern darf die
 // Reservierung nicht als fehlgeschlagen erscheinen lassen.
 @sendeMail($email, $betreffGast, $textGast);
-
-if (!$anTeam) {
-    fehler('mail_failed', 502);
-}
 
 antworte(200, ['ok' => true, 'reference' => $referenz]);

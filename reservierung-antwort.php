@@ -159,6 +159,11 @@ if ($aktion === '') {
 }
 
 $nachricht = is_string($_POST['nachricht'] ?? null) ? $_POST['nachricht'] : '';
+// Ist WordPress geladen (siehe reservierung.php), stehen in $_POST
+// Backslashes vor Apostrophen: aus „We're full“ würde „We\'re full“.
+if (function_exists('wp_unslash')) {
+    $nachricht = wp_unslash($nachricht);
+}
 $nachricht = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $nachricht) ?? '');
 $nachricht = kuerze($nachricht, 1000);
 

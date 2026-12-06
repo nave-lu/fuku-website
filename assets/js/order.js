@@ -765,18 +765,30 @@ function detailFoot(dish) {
    Checkout – Warenkorb an WooCommerce übergeben
    ------------------------------------------------------------------ */
 async function pushToWooCommerce(lines) {
-  // Nonce und Cart-Token holen; ohne sie weist die Store API Schreibzugriffe ab.
+  // Nonce holen; ohne sie weist die Store API Schreibzugriffe ab.
+  //
+  // Bewusst OHNE den Kopf „Cart-Token“: Mit ihm legt WooCommerce den
+  // Warenkorb in einer eigenen Sitzung ab, für die der Browser kein Cookie
+  // bekommt – ein neuer Besucher stünde auf /checkout/ mit leerem Warenkorb
+  // da. Ohne ihn setzt WooCommerce sein Sitzungs-Cookie, und die Kasse sieht
+  // genau diesen Warenkorb (am 6.12.2026 gegen fuku.lu geprüft).
   const probe = await fetch(`${WOO.store}/cart`, { credentials: 'include' });
-  if (!probe.ok) throw new Error(`Store API antwortet mit ${probe.status}`);
+  if (!probe.ok || !(probe.headers.get('content-type') || '').includes('json')) {
+    throw new Error(`Store API antwortet nicht richtig (${probe.status})`);
+  }
 
-  const headers = { 'Content-Type': 'application/json' };
-  const nonce = probe.headers.get('nonce');
-  const cartToken = probe.headers.get('cart-token');
-  if (nonce) headers.Nonce = nonce;
-  if (cartToken) headers['Cart-Token'] = cartToken;
+  let nonce = probe.headers.get('nonce') || '';
+  const senden = async (pfad, optionen) => {
+    const headers = { 'Content-Type': 'application/json' };
+    if (nonce) headers.Nonce = nonce;
+    const res = await fetch(`${WOO.store}${pfad}`, { ...optionen, headers, credentials: 'include' });
+    // Jede Antwort bringt eine frische Nonce mit – für die nächste Anfrage.
+    nonce = res.headers.get('nonce') || nonce;
+    return res;
+  };
 
   // Vorhandenen Serverwarenkorb leeren, damit nichts doppelt landet.
-  await fetch(`${WOO.store}/cart/items`, { method: 'DELETE', headers, credentials: 'include' });
+  await senden('/cart/items', { method: 'DELETE' });
 
   // Nacheinander übertragen: der /batch-Endpunkt reicht die Nonce nicht an
   // seine Teilanfragen weiter und quittiert jedes add-item mit 401.
@@ -786,13 +798,8 @@ async function pushToWooCommerce(lines) {
     // Bei freier Auswahl verlangt WooCommerce die gewählten Werte je Attribut.
     if (options) item.variation = choice.pick.map((group, i) => ({ attribute: group.attribute, value: options[i].value }));
 
-    const res = await fetch(`${WOO.store}/cart/add-item`, {
-      method: 'POST',
-      headers,
-      credentials: 'include',
-      body: JSON.stringify(item),
-    });
-    if (!res.ok) failed.push({ orderId, status: res.status });
+    const res = await senden('/cart/add-item', { method: 'POST', body: JSON.stringify(item) });
+    if (!res.ok) failed.push({ orderId, dish, status: res.status });
   }
 
   if (failed.length === lines.length) throw new Error('Kein Artikel konnte übernommen werden');
@@ -840,7 +847,19 @@ async function checkout(button) {
   });
 
   try {
-    await pushToWooCommerce(lines);
+    const failed = await pushToWooCommerce(lines);
+    if (failed.length) {
+      // Nicht still weiterleiten: Die fehlenden Gerichte wären sonst einfach
+      // nicht in der Bestellung. Der Gast entfernt sie und versucht es neu.
+      button.dataset.busy = 'false';
+      label.textContent = original;
+      const namen = failed.map(({ dish }) => dishShort(dish, getLang())).join(', ');
+      $$('[data-cart-error]').forEach((el) => {
+        el.dataset.show = 'true';
+        el.textContent = t('cart.unavailable', { items: namen });
+      });
+      return;
+    }
     // Lokalen Warenkorb leeren – ab hier führt WooCommerce.
     state.cart.clear();
     saveCart();

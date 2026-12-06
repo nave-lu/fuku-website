@@ -7,7 +7,8 @@
  * auseinander, bietet das Formular Zeiten an, die der Server anschliessend
  * ablehnt – ein Fehler, den man sonst erst im Betrieb bemerkt.
  *
- *   node tools/check-config.mjs
+ *   node tools/check-config.mjs        erstes Design (Hauptverzeichnis)
+ *   node tools/check-config.mjs neu    neues Design aus neu/
  */
 
 import { readFile } from 'node:fs/promises';
@@ -16,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const js = await readFile(resolve(ROOT, 'assets/js/app.js'), 'utf8');
+const SITE = resolve(ROOT, process.argv[2] ?? '.');
+const js = await readFile(resolve(SITE, 'assets/js/app.js'), 'utf8');
 const php = await readFile(resolve(ROOT, 'reservierung.php'), 'utf8');
 
 const probleme = [];
@@ -91,7 +93,10 @@ const phpZone = php.match(/const ZEITZONE\s*=\s*'([^']+)'/)?.[1];
 if (jsZone !== phpZone) probleme.push(`Zeitzone: app.js ${jsZone} ≠ reservierung.php ${phpZone}`);
 
 const jsMail = js.match(/email:\s*'([^']+)'/)?.[1];
-const phpMail = php.match(/const EMPFAENGER\s*=\s*'([^']+)'/)?.[1];
+// const EMPFAENGER = '…'  oder  define('EMPFAENGER', getenv(…) ?: '…')
+const phpMail =
+  php.match(/const EMPFAENGER\s*=\s*'([^']+)'/)?.[1] ??
+  php.match(/define\('EMPFAENGER',[^;]*?'([^'@]+@[^']+)'\)/)?.[1];
 if (jsMail !== phpMail) {
   probleme.push(`Empfängeradresse: app.js ${jsMail} ≠ reservierung.php ${phpMail}`);
 }

@@ -3,14 +3,15 @@
  * Prüft, ob alle Sprachen denselben Schlüsselsatz haben und ob jeder im
  * HTML verwendete Schlüssel auch übersetzt ist.
  *
- *   node tools/check-i18n.mjs
+ *   node tools/check-i18n.mjs        erstes Design (Hauptverzeichnis)
+ *   node tools/check-i18n.mjs neu    neues Design aus neu/
  */
 
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', process.argv[2] ?? '.');
 
 // i18n.js exportiert das Wörterbuch nicht – wir lesen es über t() aus,
 // indem wir jede Sprache setzen und alle bekannten Schlüssel abfragen.
@@ -58,7 +59,8 @@ for (const lang of langs) {
 const files = (await readdir(ROOT)).filter((f) => f.endsWith('.html'));
 const used = new Set();
 for (const file of files) {
-  const html = await readFile(resolve(ROOT, file), 'utf8');
+  // Auskommentiertes (z. B. die vorbereitete USt-ID-Zeile) zählt nicht
+  const html = (await readFile(resolve(ROOT, file), 'utf8')).replace(/<!--[\s\S]*?-->/g, '');
   for (const m of html.matchAll(/data-i18n(?:-html)?="([^"]+)"/g)) used.add(m[1]);
   for (const m of html.matchAll(/data-i18n-attr="([^"]+)"/g)) {
     for (const pair of m[1].split(',')) used.add(pair.split(':')[1]?.trim());

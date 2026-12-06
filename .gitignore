@@ -16,3 +16,6 @@ fuku-upload.zip
 
 # Lokaler Testserver (tools/testserver.sh)
 testserver/
+
+# Einfüge-Block für die .htaccess auf dem Server (tools/paket.sh)
+fuku-htaccess-block.txt
