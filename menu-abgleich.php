@@ -35,6 +35,14 @@ declare(strict_types=1);
 const API = 'https://fuku.lu/wp-json/wc/store/v1';
 const ZIEL = __DIR__ . '/data/menu.json';
 
+/**
+ * Hinweis-Banner (z. B. Betriebsferien): eine WordPress-Seite mit der
+ * Adresse /banner/. Veröffentlicht → Banner oben auf allen Seiten,
+ * Entwurf oder Papierkorb → kein Banner.
+ */
+const BANNER_API = 'https://fuku.lu/wp-json/wp/v2/pages?slug=banner&_fields=id,title,content,modified_gmt';
+const BANNER_ZIEL = __DIR__ . '/data/banner.json';
+
 /** Gesperrter Ordner (siehe .htaccess) für die Sperrdatei. */
 const INTERN = __DIR__ . '/_reservierungen';
 
@@ -813,6 +821,18 @@ if ($sperre === false || !flock($sperre, LOCK_EX | LOCK_NB)) {
 $unbekannt = [];
 
 try {
+    // Der Banner hängt nicht an der Karte: auch wenn WooCommerce gerade
+    // klemmt, soll ein Ferienhinweis erscheinen oder verschwinden.
+    try {
+        $bannerMeldung = bannerAbgleichen();
+        if ($bannerMeldung !== null) {
+            echo date('c') . " $bannerMeldung\n";
+        }
+    } catch (Throwable $e) {
+        $bannerText = date('c') . ' Banner NICHT aktualisiert: ' . $e->getMessage() . "\n";
+        $imBrowser ? print($bannerText) : fwrite(STDERR, $bannerText);
+    }
+
     $meldung = abgleichen($unbekannt);
     touch($sperrdatei);
     // Unverändert: still bleiben, damit der Cronjob keine Ausgabe erzeugt.
@@ -984,6 +1004,62 @@ function abgleichen(array &$unbekannt): ?string
     }
 
     return sprintf('Speisekarte aktualisiert: %d Gerichte in %d Rubriken', $count, count($sections));
+}
+
+/* ==================================================================
+   Hinweis-Banner
+   ================================================================== */
+
+/** WordPress-HTML → reiner Text (Absätze bleiben getrennt). */
+function bannerText(string $html): string
+{
+    $html = preg_replace('~<(script|style|template)\b.*?</\1\s*>~is', '', $html) ?? '';
+    $html = preg_replace('~<\s*br\s*/?>|</\s*(p|div|li|h[1-6]|blockquote)\s*>~i', "\n", $html) ?? '';
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    return str_replace("\u{a0}", ' ', $text);
+}
+
+/** Schreibt data/banner.json. Gibt eine Meldung zurück, wenn sich etwas geändert hat. */
+function bannerAbgleichen(): ?string
+{
+    [, $seiten] = holeJson(BANNER_API);
+    $seite = $seiten[0] ?? null;
+
+    $banner = ['aktiv' => false];
+    if (is_array($seite)) {
+        $titel = trim(preg_replace('~\s+~u', ' ', bannerText((string) ($seite['title']['rendered'] ?? ''))) ?? '');
+        $absaetze = [];
+        foreach (explode("\n", bannerText((string) ($seite['content']['rendered'] ?? ''))) as $zeile) {
+            $zeile = trim(preg_replace('~[ \t]+~u', ' ', $zeile) ?? '');
+            if ($zeile !== '') {
+                $absaetze[] = mb_substr($zeile, 0, 600);
+            }
+        }
+        if ($titel !== '' || $absaetze) {
+            $banner = [
+                'aktiv' => true,
+                'id' => (int) ($seite['id'] ?? 0),
+                'stand' => (string) ($seite['modified_gmt'] ?? ''),
+                'titel' => mb_substr($titel, 0, 160),
+                'absaetze' => array_slice($absaetze, 0, 12),
+            ];
+        }
+    }
+
+    $flags = JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
+    $json = json_encode($banner, $flags) . "\n";
+    if (is_file(BANNER_ZIEL) && file_get_contents(BANNER_ZIEL) === $json) {
+        return null;
+    }
+    if (!is_dir(dirname(BANNER_ZIEL)) && !mkdir(dirname(BANNER_ZIEL), 0755, true)) {
+        throw new RuntimeException('Ordner data/ fehlt und lässt sich nicht anlegen');
+    }
+    $temp = BANNER_ZIEL . '.neu';
+    if (file_put_contents($temp, $json, LOCK_EX) === false || !rename($temp, BANNER_ZIEL)) {
+        @unlink($temp);
+        throw new RuntimeException('data/banner.json lässt sich nicht schreiben');
+    }
+    return $banner['aktiv'] ? 'Banner eingeschaltet: ' . ($banner['titel'] ?: '(ohne Titel)') : 'Banner ausgeschaltet';
 }
 
 /* ==================================================================

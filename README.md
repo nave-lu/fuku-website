@@ -27,6 +27,7 @@ assets/fonts/       Selbstgehostete Schriften (Inter, Instrument Serif)
 assets/img/         Logo, Kartenbild, QR-Codes
 
 data/menu.json      Erzeugte Speisekarte – nicht von Hand bearbeiten
+data/banner.json    Hinweis-Banner, nur auf dem Server (aus WordPress, siehe unten)
 tools/              check-i18n.mjs · check-config.mjs · make-map.py
                     make-qr.py · dev-server.py · paket.sh (Upload-ZIP)
 
@@ -95,6 +96,31 @@ php menu-abgleich.php
 Solange **kein** Produkt einen Stern hat, gilt die Liste `POPULAR_CODES` in
 `menu-abgleich.php`. Sobald das erste Produkt einen Stern bekommt, zählen
 nur noch die Sterne.
+
+### Hinweis-Banner (Betriebsferien, geänderte Zeiten …)
+
+Ein rotes Band ganz oben auf allen Seiten. Das Restaurant schaltet es in
+WordPress selbst ein und aus:
+
+1. **WP-Admin → Seiten → Erstellen**. Titel zum Beispiel
+   `🎄 Betriebsferien vom 17. bis 31. Dezember`. Der Titel steht im Band.
+2. Darunter den ausführlichen Text schreiben, gern in mehreren Sprachen,
+   ein Absatz je Sprache. Er erscheint unter „Mehr lesen“.
+3. Rechts unter **Seite → Link/Permalink** die Adresse auf **`banner`**
+   setzen, also `fuku.lu/banner/`, dann **Veröffentlichen**.
+4. Spätestens nach 15 Minuten ist das Band da. Sofort geht es mit
+   `https://fuku.lu/menu-abgleich.php` im Browser.
+5. **Ausschalten:** die Seite auf **Entwurf** stellen oder in den
+   **Papierkorb** legen. Auch das wirkt nach höchstens 15 Minuten.
+6. Fürs nächste Mal einfach Titel und Text derselben Seite ändern und
+   wieder veröffentlichen. Gäste, die das Band weggeklickt haben, sehen es
+   nach einer Änderung wieder.
+
+Technisch: `menu-abgleich.php` liest die Seite über
+`/wp-json/wp/v2/pages?slug=banner` und schreibt `data/banner.json`. Die
+Website setzt den Text nur als reinen Text ein, nie als HTML. Fehlt die
+Datei, erscheint kein Band. Das alte Popup-Plugin (Hustle) zeigt nur die
+alte WordPress-Seite und kann nach dem Livegang aus.
 
 Übersetzungen und Konfiguration prüfen:
 

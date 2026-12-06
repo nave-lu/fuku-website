@@ -3,8 +3,8 @@
    Header, mobile Navigation, Sprachumschalter, Öffnungszeiten.
    ================================================================== */
 
-import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261206b';
-import { injectSprite } from './icons.js?v=20261206b';
+import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261206c';
+import { injectSprite } from './icons.js?v=20261206c';
 
 /* ------------------------------------------------------------------
    Stammdaten des Restaurants
@@ -183,6 +183,95 @@ function initHeader() {
 
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+/* ------------------------------------------------------------------
+   Hinweis-Banner (z. B. Betriebsferien)
+   Text kommt aus der WordPress-Seite „Banner“; menu-abgleich.php
+   schreibt ihn alle 15 Minuten nach data/banner.json. Ohne Datei oder
+   mit "aktiv": false erscheint nichts.
+   ------------------------------------------------------------------ */
+const BANNER_ZU = 'fuku:banner-zu';
+
+async function initBanner() {
+  const header = document.querySelector('.header');
+  if (!header) return;
+
+  let banner;
+  try {
+    const res = await fetch(new URL('../../../data/banner.json', import.meta.url), { cache: 'no-cache' });
+    if (!res.ok) return;
+    banner = await res.json();
+  } catch {
+    return;
+  }
+  if (!banner?.aktiv) return;
+
+  const absaetze = Array.isArray(banner.absaetze) ? banner.absaetze.filter((a) => typeof a === 'string' && a) : [];
+  const titel = typeof banner.titel === 'string' && banner.titel ? banner.titel : absaetze.shift();
+  if (!titel) return;
+
+  // Geschlossen bleibt geschlossen – bis der Text in WordPress geändert wird.
+  const kennung = `${banner.id}|${banner.stand}`;
+  try {
+    if (localStorage.getItem(BANNER_ZU) === kennung) return;
+  } catch {
+    /* localStorage kann blockiert sein */
+  }
+
+  const el = document.createElement('div');
+  el.className = 'site-banner';
+  el.setAttribute('role', 'region');
+  el.innerHTML = `
+    <div class="wrap site-banner__inner">
+      <svg class="icon site-banner__icon" aria-hidden="true"><use href="#i-info"></use></svg>
+      <div class="site-banner__body">
+        <p class="site-banner__title"></p>
+        <div class="site-banner__text" id="site-banner-text" hidden></div>
+        <button class="site-banner__more" type="button" aria-expanded="false" aria-controls="site-banner-text" hidden></button>
+      </div>
+      <button class="site-banner__close" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+      </button>
+    </div>`;
+
+  // Text nur über textContent einsetzen: kommt aus WordPress, nie als HTML.
+  el.querySelector('.site-banner__title').textContent = titel;
+  const text = el.querySelector('.site-banner__text');
+  absaetze.forEach((a) => {
+    const p = document.createElement('p');
+    p.textContent = a;
+    text.append(p);
+  });
+
+  const more = el.querySelector('.site-banner__more');
+  const close = el.querySelector('.site-banner__close');
+  const label = () => {
+    el.setAttribute('aria-label', t('banner.label'));
+    more.textContent = more.getAttribute('aria-expanded') === 'true' ? t('banner.less') : t('banner.more');
+    close.setAttribute('aria-label', t('banner.close'));
+  };
+  if (absaetze.length) {
+    more.hidden = false;
+    more.addEventListener('click', () => {
+      const offen = more.getAttribute('aria-expanded') !== 'true';
+      more.setAttribute('aria-expanded', String(offen));
+      text.hidden = !offen;
+      label();
+    });
+  }
+  close.addEventListener('click', () => {
+    el.remove();
+    try {
+      localStorage.setItem(BANNER_ZU, kennung);
+    } catch {
+      /* egal */
+    }
+  });
+
+  label();
+  onLangChange(label);
+  header.before(el);
 }
 
 /* ------------------------------------------------------------------
@@ -453,6 +542,7 @@ export function boot() {
   apply();
   initMeta();
   initHeader();
+  initBanner();
   initMobileNav();
   initLangSwitchers();
   initContactData();

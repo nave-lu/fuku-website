@@ -39,6 +39,10 @@ const DICT = {
     'nav.chooseLanguage': 'Sprache wählen',
     'nav.cart': 'Warenkorb',
     'nav.skip': 'Zum Inhalt springen',
+    'banner.label': 'Hinweis',
+    'banner.more': 'Mehr lesen',
+    'banner.less': 'Weniger',
+    'banner.close': 'Hinweis schliessen',
 
     'status.open': 'Jetzt geöffnet',
     'status.closed': 'Aktuell geschlossen',
@@ -331,6 +335,10 @@ const DICT = {
     'nav.chooseLanguage': 'Choisir la langue',
     'nav.cart': 'Panier',
     'nav.skip': 'Aller au contenu',
+    'banner.label': 'Information',
+    'banner.more': 'Lire la suite',
+    'banner.less': 'Moins',
+    'banner.close': 'Fermer l’information',
 
     'status.open': 'Ouvert maintenant',
     'status.closed': 'Actuellement fermé',
@@ -626,6 +634,10 @@ const DICT = {
     'nav.chooseLanguage': 'Choose language',
     'nav.cart': 'Cart',
     'nav.skip': 'Skip to content',
+    'banner.label': 'Notice',
+    'banner.more': 'Read more',
+    'banner.less': 'Less',
+    'banner.close': 'Close notice',
 
     'status.open': 'Open now',
     'status.closed': 'Currently closed',
@@ -919,6 +931,10 @@ const DICT = {
     'nav.chooseLanguage': 'Taal kiezen',
     'nav.cart': 'Winkelmandje',
     'nav.skip': 'Naar de inhoud',
+    'banner.label': 'Mededeling',
+    'banner.more': 'Meer lezen',
+    'banner.less': 'Minder',
+    'banner.close': 'Mededeling sluiten',
 
     'status.open': 'Nu geopend',
     'status.closed': 'Momenteel gesloten',

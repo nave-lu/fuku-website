@@ -465,6 +465,96 @@ p {
 }
 
 /* ------------------------------------------------------------------
+   Hinweis-Banner (Betriebsferien u. Ä.) – steht über der Kopfleiste
+   und scrollt mit weg; die Kopfleiste bleibt oben kleben.
+   ------------------------------------------------------------------ */
+.site-banner {
+  position: relative;
+  z-index: 91;
+  background: var(--brand);
+  color: #fff;
+  font-size: var(--step--1);
+  line-height: 1.45;
+}
+
+.site-banner__inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-block: 0.7rem;
+}
+
+.site-banner__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 0.1rem;
+}
+
+.site-banner__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.site-banner__title {
+  font-weight: 700;
+}
+
+.site-banner__text {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+  max-width: 75ch;
+}
+
+.site-banner__text[hidden] {
+  display: none;
+}
+
+.site-banner__more {
+  margin: 0.15rem 0 0 -0.45rem;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--r-full);
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+
+.site-banner__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  color: inherit;
+  transition: background-color 0.18s var(--ease);
+}
+
+.site-banner__more:hover,
+.site-banner__close:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.site-banner__more:focus-visible,
+.site-banner__close:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.site-banner__close {
+  flex: none;
+  margin: -0.3rem -0.4rem -0.3rem 0;
+}
+
+.site-banner__close .icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ------------------------------------------------------------------
    Header
    ------------------------------------------------------------------ */
 .header {
@@ -1453,6 +1543,47 @@ p {
 .socials .icon {
   width: 18px;
   height: 18px;
+}
+
+/* Auszeichnungen von Restaurant Guru: weisse Abzeichen auf dunklem Band,
+   in hellem und dunklem Modus gleich (die Abzeichen gibt es nur in Weiss) */
+.footer__awards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  border-radius: var(--r-lg);
+  background: #17110e;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.footer__awards:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xs);
+}
+
+.footer__awards-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d9cdbf;
+  text-align: center;
+}
+
+.footer__awards-row {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.5rem, 2.5vw, 1.5rem);
+}
+
+.footer__awards-row img {
+  width: clamp(62px, 17vw, 88px);
+  height: auto;
 }
 
 .footer__bottom {
