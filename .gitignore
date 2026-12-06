@@ -20,3 +20,4 @@ testserver/
 # Einfüge-Block für die .htaccess auf dem Server (tools/paket.sh)
 fuku-htaccess-block.txt
 fuku-vorschau.zip
+fuku-test.zip

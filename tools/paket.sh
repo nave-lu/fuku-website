@@ -5,6 +5,8 @@
 #
 #   tools/paket.sh            Paket für fuku.lu (Hauptverzeichnis)
 #   tools/paket.sh vorschau   Testpaket für fuku.lu/vorschau/
+#   tools/paket.sh test       Testpaket für das Hauptverzeichnis einer
+#                             leeren Testdomain (z. B. testss.store)
 #
 # Ergebnis im Projektordner:
 #   fuku-upload.zip            in Hostinger nach public_html/ hochladen
@@ -32,10 +34,13 @@ MODUS="live"
 case "${1:-}" in
   ""|neu) ;;
   vorschau) MODUS="vorschau" ;;
-  *) echo "Unbekannt: $1 – erlaubt sind keine Angabe oder „vorschau“." >&2; exit 1 ;;
+  test) MODUS="test" ;;
+  *) echo "Unbekannt: $1 – erlaubt sind keine Angabe, „vorschau“ oder „test“." >&2; exit 1 ;;
 esac
 if [[ "$MODUS" == "vorschau" ]]; then
   OUT="${PAKET_ZIEL:-$ROOT/fuku-vorschau.zip}"
+elif [[ "$MODUS" == "test" ]]; then
+  OUT="${PAKET_ZIEL:-$ROOT/fuku-test.zip}"
 else
   OUT="${PAKET_ZIEL:-$ROOT/fuku-upload.zip}"
 fi
@@ -93,12 +98,16 @@ if grep -rq '\.\./data/menu\.json' "$STAGE"/*.html \
   exit 1
 fi
 
-if [[ "$MODUS" == "vorschau" ]]; then
+if [[ "$MODUS" != "live" ]]; then
   # Nicht in Google: robots-Angabe auf noindex, eigene .htaccess
   for f in "$STAGE"/*.html; do
     perl -0pi -e 's#[ \t]*<meta name="robots"[^>]*>\n##g; s#</head>#    <meta name="robots" content="noindex, nofollow" />\n  </head>#' "$f"
   done
-  cp wordpress/htaccess-vorschau.txt "$STAGE/.htaccess"
+  if [[ "$MODUS" == "test" ]]; then
+    cp wordpress/htaccess-test.txt "$STAGE/.htaccess"
+  else
+    cp wordpress/htaccess-vorschau.txt "$STAGE/.htaccess"
+  fi
 else
 # Sitemap für Google: die neuen Seiten statt der alten WordPress-Liste
 HEUTE="$(date +%F)"
@@ -129,6 +138,8 @@ echo "✓ $(basename "$OUT") – $(du -h "$OUT" | cut -f1 | tr -d ' '), Kopfbere
 (cd "$STAGE" && find . -maxdepth 1 -mindepth 1 | sed 's|^\./|   |' | sort)
 if [[ "$MODUS" == "vorschau" ]]; then
   echo "→ in public_html/vorschau/ hochladen und dort entpacken, dann https://fuku.lu/vorschau/ öffnen"
+elif [[ "$MODUS" == "test" ]]; then
+  echo "→ auf der Testdomain direkt in public_html/ hochladen und dort entpacken (ohne WordPress)"
 else
   cp wordpress/htaccess-block.txt "$BLOCK_OUT"
   echo "✓ $(basename "$BLOCK_OUT") – in public_html/.htaccess über „# BEGIN WordPress“ einfügen"
