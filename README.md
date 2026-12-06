@@ -633,6 +633,37 @@ version** wählen und den Block noch einmal einfügen.
 4. Rechtsklick auf **`fuku-upload.zip`** → **Delete**. Sonst kann jeder die
    ZIP herunterladen.
 
+**Variante „File Browser“** (öffnet sich in einem neuen Tab unter
+`srv…-files.hstgr.io`, französisches hPanel: **Fichiers → Gestionnaire de
+fichiers → Accéder aux fichiers de fuku.lu**). So auf testss.store erprobt:
+
+1. Ordner **`public_html`** öffnen → oben rechts Pfeil nach oben
+   (**Upload**) → `fuku-upload.zip` wählen.
+2. ZIP anklicken → oben **Extract**. Das Feld „Choose folder name“ darf
+   nicht leer sein: **`fuku-neu`** eintragen, **Overwrite existing files**
+   anhaken, mit der Maus auf **EXTRACT** klicken (nicht Enter drücken –
+   dabei fehlten einmal Dateien).
+3. Ordner `fuku-neu` öffnen und zählen: 7 HTML-Dateien, 3 PHP-Dateien
+   (`reservierung.php`, `reservierung-antwort.php`, `menu-abgleich.php`),
+   beim Livegang zusätzlich `sitemap.xml`, dazu die Ordner `assets`, `data`,
+   `_reservierungen`. Fehlt etwas: Schritt 2 wiederholen.
+4. Mit Cmd+A alles markieren.
+   - **Erstes Hochladen (Livegang):** alles markiert lassen.
+   - **Spätere Updates:** `_reservierungen` und `data` mit Cmd+Klick
+     abwählen. In `_reservierungen` liegen die Reservierungen, in `data`
+     die Speisekarte und der Banner vom Server.
+5. Oben das Pfeil-Symbol (**Move**) → in der Liste **`..`** doppelklicken
+   (unten steht dann „/files/public_html/“) → **MOVE** → **Replace all
+   files in destination folder**.
+6. Aufräumen: Der File Browser behält den alten Ordner als
+   **`assets.1234`** (Zahl beliebig). Diesen, den leeren Ordner `fuku-neu`
+   und die ZIP markieren → Papierkorb-Symbol → Haken **„Skip trash bin“
+   entfernen** → **DELETE**. Dann liegen sie im Papierkorb (links **Trash
+   bin**) und lassen sich zurückholen.
+
+Bilder (JPG/PNG) liefert das Hostinger-CDN neu komprimiert aus. Das ist
+gewollt, die Bilder sind nur kleiner, nicht kaputt.
+
 Ab jetzt antwortet die neue Startseite. Zwischenspeicher zeigen aber evtl.
 noch die alte, darum gleich weiter mit Schritt 5.
 
@@ -752,7 +783,17 @@ curl -sI https://fuku.lu/data/menu.json | grep -iE "^(HTTP|cache-control)"
 ```
 
 Erwartet: `cache-control: no-cache, must-revalidate` – neue Preise kommen
-sofort an.
+sofort an. Dasselbe für den Banner:
+
+```bash
+curl -sI https://fuku.lu/data/banner.json | grep -iE "^(HTTP|cache-control)"
+```
+
+Erwartet: `HTTP/2 200` und `cache-control: no-cache, must-revalidate`.
+Steht dort `max-age=604800`, ist noch der alte Block in der `.htaccess`:
+die Zeile `<FilesMatch "^menu\.json$">` durch
+`<FilesMatch "^(menu|banner)\.json$">` ersetzen. Sonst sehen Besucher einen
+geänderten Banner erst nach Tagen.
 
 Dann die beiden echten Abläufe:
 
@@ -803,6 +844,8 @@ Bestellungen seit dem Backup – nur im Notfall.
    zeigen Browser bis zu einer Stunde die alte Fassung.
 2. `bash tools/paket.sh`, dann Schritt 4 (hochladen, entpacken mit
    „replacing existing files“, ZIP löschen) und Schritt 5 (Zwischenspeicher).
+   Im File Browser dabei `_reservierungen` und `data` **nicht** mit
+   verschieben (siehe Variante „File Browser“, Punkt 4).
 3. Die `.htaccess` muss dafür **nicht** noch einmal angefasst werden.
 
 Änderungen an Gerichten, Preisen und Fotos macht das Restaurant weiter in
