@@ -122,7 +122,8 @@
 <script>
 /* Jahreszahl und Hinweis-Band (Betriebsferien …) wie auf der Website.
    Der Text kommt aus /data/banner.json (WordPress-Seite „banner“).
-   Wer das Band schliesst, sieht es auch auf der Website nicht mehr. */
+   Wer das Band schliesst, sieht es während dieses Besuchs auch auf der
+   Website nicht mehr – beim nächsten Besuch erscheint es wieder. */
 (function () {
   document.querySelectorAll('[data-fuku-year]').forEach(function (el) {
     el.textContent = String(new Date().getFullYear());
@@ -152,7 +153,10 @@
     .then(function (b) {
       if (!b || !b.aktiv) return;
       var kennung = b.id + '|' + b.stand;
-      try { if (localStorage.getItem(ZU) === kennung) return; } catch (e) {}
+      try {
+        localStorage.removeItem(ZU); /* alter Speicherort */
+        if (sessionStorage.getItem(ZU) === kennung) return;
+      } catch (e) {}
 
       var pro = {}, rest = [];
       (b.absaetze || []).forEach(function (a) {
@@ -195,7 +199,7 @@
       }
       close.addEventListener('click', function () {
         el.remove();
-        try { localStorage.setItem(ZU, kennung); } catch (e) {}
+        try { sessionStorage.setItem(ZU, kennung); } catch (e) {}
       });
 
       /* Unter die Kopfleiste, nicht darüber: Blocksy berechnet die

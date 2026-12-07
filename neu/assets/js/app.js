@@ -3,8 +3,8 @@
    Header, mobile Navigation, Sprachumschalter, Öffnungszeiten.
    ================================================================== */
 
-import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261207c';
-import { injectSprite } from './icons.js?v=20261207c';
+import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261207d';
+import { injectSprite } from './icons.js?v=20261207d';
 
 /* ------------------------------------------------------------------
    Stammdaten des Restaurants
@@ -224,12 +224,15 @@ async function initBanner() {
   const titelFuer = (lang) => proSprache[lang] || proSprache.de || titel;
   if (!titelFuer(getLang())) return;
 
-  // Geschlossen bleibt geschlossen – bis der Text in WordPress geändert wird.
+  // Geschlossen bleibt geschlossen, solange der Besuch dauert (Tab offen).
+  // Beim nächsten Besuch – oder wenn der Text in WordPress geändert wird –
+  // erscheint das Band wieder.
   const kennung = `${banner.id}|${banner.stand}`;
   try {
-    if (localStorage.getItem(BANNER_ZU) === kennung) return;
+    localStorage.removeItem(BANNER_ZU); // alter Speicherort bis Dezember 2026
+    if (sessionStorage.getItem(BANNER_ZU) === kennung) return;
   } catch {
-    /* localStorage kann blockiert sein */
+    /* Speicher kann blockiert sein */
   }
 
   const el = document.createElement('div');
@@ -276,7 +279,7 @@ async function initBanner() {
   close.addEventListener('click', () => {
     el.remove();
     try {
-      localStorage.setItem(BANNER_ZU, kennung);
+      sessionStorage.setItem(BANNER_ZU, kennung);
     } catch {
       /* egal */
     }

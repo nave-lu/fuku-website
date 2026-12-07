@@ -125,8 +125,9 @@ WordPress selbst ein und aus:
 5. **Ausschalten:** die Seite auf **Entwurf** stellen oder in den
    **Papierkorb** legen. Auch das wirkt nach höchstens 15 Minuten.
 6. Fürs nächste Mal einfach Titel und Text derselben Seite ändern und
-   wieder veröffentlichen. Gäste, die das Band weggeklickt haben, sehen es
-   nach einer Änderung wieder.
+   wieder veröffentlichen. Wer das Band wegklickt, sieht es während dieses
+   Besuchs nicht mehr; beim nächsten Besuch (Browser oder Tab neu geöffnet)
+   oder nach einer Änderung erscheint es wieder.
 
 Technisch: `menu-abgleich.php` liest die Seite über
 `/wp-json/wp/v2/pages?slug=banner` und schreibt `data/banner.json`. Die
@@ -134,8 +135,9 @@ Domain nimmt es aus dem Ordner (`…/domains/<domain>/public_html`), damit
 die Generalprobe auf testss.store ihre eigene Seite liest; erlaubt sind
 `fuku.lu` und `testss.store`, sonst gilt fuku.lu. Im Shop zeigt der
 Footer-Block aus `wordpress/footer.html` dasselbe Band; die Sprache nimmt
-er von GTranslate. Wer es schliesst, sieht es auch auf der Website nicht
-mehr (gleicher Speicherplatz `fuku:banner-zu`). Die
+er von GTranslate. Wer es schliesst, sieht es während dieses Besuchs auch
+auf der Website nicht mehr (gleicher Speicherplatz `fuku:banner-zu` im
+sessionStorage, der beim Schliessen des Tabs verfällt). Die
 Website setzt den Text nur als reinen Text ein, nie als HTML. Fehlt die
 Datei, erscheint kein Band. Das alte Popup-Plugin (Hustle) zeigt nur die
 alte WordPress-Seite und kann nach dem Livegang aus.
@@ -1007,6 +1009,12 @@ Bestellungen seit dem Backup – nur im Notfall.
    Im File Browser dabei `_reservierungen` und `data` **nicht** mit
    verschieben (siehe Variante „File Browser“, Punkt 4).
 3. Die `.htaccess` muss dafür **nicht** noch einmal angefasst werden.
+4. Einzelne Dateien statt der ZIP hochladen? Dann immer **aus der ZIP**
+   (nicht direkt aus `neu/` – dort stecken noch die Vorschau-Teile der
+   Startseite), **zuerst die JS-Dateien, danach die HTML-Dateien**, und
+   am Ende das **CDN leeren** (Schritt 5). Sonst kann das Hostinger-CDN
+   unter der neuen Versionsnummer noch eine alte JS-Datei festhalten –
+   bei der Generalprobe am 7.12.2026 so passiert.
 
 Änderungen an Gerichten, Preisen und Fotos macht das Restaurant weiter in
 WooCommerce. Sie erscheinen nach spätestens 15 Minuten, sofort nach Aufruf

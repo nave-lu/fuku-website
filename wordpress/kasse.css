@@ -1184,7 +1184,11 @@ body h3 {
   margin-top: 1rem;
 }
 
+/* Blocksy zieht den Bereich am Handy mit negativen Rändern (−26 px) über die
+   Karte hinaus – hier bleibt er innerhalb der weissen Karte. */
 .woocommerce-checkout #payment {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
   padding: 0 !important;
   border-radius: 0;
   background: transparent !important;
@@ -1497,5 +1501,14 @@ body h3 {
   /* Platz am Seitenende, damit nichts unter Knopf und Browserleiste liegt */
   .fuku-footer__credit {
     padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Handy: Blocksys Rahmen um „Ihre Bestellung“ weglassen – die weisse Karte
+   darin reicht, sonst wird es doppelt und eng. */
+@media (max-width: 689px) {
+  .woocommerce-checkout .ct-order-review {
+    padding: 0 !important;
+    border: 0 !important;
   }
 }
