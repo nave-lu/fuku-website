@@ -408,10 +408,54 @@ body h3 {
   color: var(--fuku-ink-soft) !important;
 }
 
+/* Aufklapp-Warenkorb nur am Desktop. Am Handy überdeckte er die Seite und
+   ragte links hinaus; dort führt das Symbol direkt zum Warenkorb. */
+@media (max-width: 999.98px) {
+  #header .ct-cart-content {
+    display: none !important;
+  }
+}
+
 /* ---------- Handy-Menü wie auf der Website ---------- */
+#offcanvas,
 #offcanvas .ct-panel-inner,
 #offcanvas .ct-panel-content {
   background: var(--fuku-paper) !important;
+}
+
+/* Oben wie die Kopfleiste: Logo links, Schliessen rechts, 68 px hoch */
+#offcanvas .ct-panel-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 68px;
+  padding: 0 1rem 0 1.25rem !important;
+  background: var(--fuku-paper) !important;
+}
+
+#offcanvas .ct-panel-actions::before {
+  content: 'Fuku';
+  position: absolute;
+  top: 50%;
+  left: 1.25rem;
+  padding-left: 44px;
+  background: url('/assets/img/logo.png') left center / 34px auto no-repeat;
+  color: var(--fuku-ink);
+  font-family: var(--fuku-display);
+  font-size: 1.32rem;
+  letter-spacing: 0.02em;
+  line-height: 37px;
+  transform: translateY(-50%);
+}
+
+#offcanvas .ct-toggle-close {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
 }
 
 #offcanvas .ct-toggle-close {
@@ -1400,4 +1444,58 @@ body h3 {
 .woocommerce-account .woocommerce-MyAccount-navigation li a:hover {
   background: var(--fuku-brand-tint);
   color: var(--fuku-brand-deep);
+}
+
+/* ---------- Anmeldung: Zeile unter dem Passwort ---------- */
+.xoo-el-login-btm-fields {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.25rem 0 1rem !important;
+}
+
+.xoo-el-login-btm-fields label {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 !important;
+  color: var(--fuku-ink-soft);
+  font-size: 0.875rem !important;
+  line-height: 1.3;
+}
+
+.xoo-el-login-btm-fields input[type='checkbox'] {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0 !important;
+}
+
+.xoo-el-login-btm-fields .xoo-el-lostpw-tgr {
+  color: var(--fuku-brand-deep) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.3;
+}
+
+/* ---------- Cookie-Knopf (CookieYes) am Handy kleiner ----------
+   Er steht fest unten links und lag über Formular und Knöpfen. */
+@media (max-width: 689px) {
+  .cky-btn-revisit-wrapper {
+    width: 38px !important;
+    height: 38px !important;
+    left: 10px !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+  }
+
+  .cky-btn-revisit-wrapper .cky-btn-revisit img {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  /* Platz am Seitenende, damit nichts unter Knopf und Browserleiste liegt */
+  .fuku-footer__credit {
+    padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+  }
 }
