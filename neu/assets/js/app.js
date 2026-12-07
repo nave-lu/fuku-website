@@ -3,8 +3,8 @@
    Header, mobile Navigation, Sprachumschalter, Öffnungszeiten.
    ================================================================== */
 
-import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261207b';
-import { injectSprite } from './icons.js?v=20261207b';
+import { initLang, setLang, t, apply, onLangChange, getLang, getLocale, LANGUAGES } from './i18n.js?v=20261207c';
+import { injectSprite } from './icons.js?v=20261207c';
 
 /* ------------------------------------------------------------------
    Stammdaten des Restaurants
@@ -207,9 +207,22 @@ async function initBanner() {
   }
   if (!banner?.aktiv) return;
 
-  const absaetze = Array.isArray(banner.absaetze) ? banner.absaetze.filter((a) => typeof a === 'string' && a) : [];
-  const titel = typeof banner.titel === 'string' && banner.titel ? banner.titel : absaetze.shift();
-  if (!titel) return;
+  // Absätze, die mit „DE:“, „FR:“, „EN:“ oder „NL:“ beginnen, sind der Text
+  // für diese Sprache; er ersetzt dann den Titel. Alle anderen Absätze
+  // erscheinen unter „Mehr lesen“.
+  const proSprache = {};
+  const absaetze = [];
+  (Array.isArray(banner.absaetze) ? banner.absaetze : []).forEach((a) => {
+    if (typeof a !== 'string' || !a) return;
+    const m = a.match(/^(DE|FR|EN|NL)\s*:\s*(.+)$/i);
+    if (m) proSprache[m[1].toLowerCase()] = m[2];
+    else absaetze.push(a);
+  });
+  const hatSprachen = Object.keys(proSprache).length > 0;
+  let titel = typeof banner.titel === 'string' && banner.titel ? banner.titel : '';
+  if (!titel && !hatSprachen) titel = absaetze.shift() || '';
+  const titelFuer = (lang) => proSprache[lang] || proSprache.de || titel;
+  if (!titelFuer(getLang())) return;
 
   // Geschlossen bleibt geschlossen – bis der Text in WordPress geändert wird.
   const kennung = `${banner.id}|${banner.stand}`;
@@ -236,7 +249,6 @@ async function initBanner() {
     </div>`;
 
   // Text nur über textContent einsetzen: kommt aus WordPress, nie als HTML.
-  el.querySelector('.site-banner__title').textContent = titel;
   const text = el.querySelector('.site-banner__text');
   absaetze.forEach((a) => {
     const p = document.createElement('p');
@@ -247,6 +259,7 @@ async function initBanner() {
   const more = el.querySelector('.site-banner__more');
   const close = el.querySelector('.site-banner__close');
   const label = () => {
+    el.querySelector('.site-banner__title').textContent = titelFuer(getLang());
     el.setAttribute('aria-label', t('banner.label'));
     more.textContent = more.getAttribute('aria-expanded') === 'true' ? t('banner.less') : t('banner.more');
     close.setAttribute('aria-label', t('banner.close'));

@@ -40,7 +40,13 @@ const ZIEL = __DIR__ . '/data/menu.json';
  * Adresse /banner/. Veröffentlicht → Banner oben auf allen Seiten,
  * Entwurf oder Papierkorb → kein Banner.
  */
-const BANNER_API = 'https://fuku.lu/wp-json/wp/v2/pages?slug=banner&_fields=id,title,content,modified_gmt';
+// Das Banner kommt aus dem WordPress derselben Domain: auf der Generalprobe
+// (testss.store) aus deren Seite „banner“, sonst von fuku.lu. Die Domain wird
+// aus dem Ordner abgelesen (Hostinger: …/domains/<domain>/public_html).
+const BANNER_DOMAINS = ['fuku.lu', 'testss.store'];
+define('BANNER_API', 'https://' . (
+    preg_match('~/domains/([^/]+)/public_html~', __DIR__, $m) && in_array($m[1], BANNER_DOMAINS, true) ? $m[1] : 'fuku.lu'
+) . '/wp-json/wp/v2/pages?slug=banner&_fields=id,title,content,modified_gmt');
 const BANNER_ZIEL = __DIR__ . '/data/banner.json';
 
 /** Gesperrter Ordner (siehe .htaccess) für die Sperrdatei. */

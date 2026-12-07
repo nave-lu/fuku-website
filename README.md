@@ -104,8 +104,20 @@ WordPress selbst ein und aus:
 
 1. **WP-Admin → Seiten → Erstellen**. Titel zum Beispiel
    `🎄 Betriebsferien vom 17. bis 31. Dezember`. Der Titel steht im Band.
-2. Darunter den ausführlichen Text schreiben, gern in mehreren Sprachen,
-   ein Absatz je Sprache. Er erscheint unter „Mehr lesen“.
+2. Darunter je Sprache einen Absatz, der mit dem Sprachkürzel beginnt.
+   Jeder Gast sieht dann nur den Satz in seiner Sprache, auf der Website
+   und im Shop:
+
+   ```
+   DE: 🎄 Betriebsferien vom 18. bis 31. Dezember 2026 – ab dem 1. Januar 2027 sind wir wieder für Sie da. Frohe Weihnachten!
+   FR: 🎄 Congé annuel du 18 au 31 décembre 2026 – réouverture le 1er janvier 2027. Joyeux Noël !
+   EN: 🎄 Closed for our annual holiday from 18 to 31 December 2026 – we reopen on 1 January 2027. Merry Christmas!
+   NL: 🎄 Jaarlijkse vakantie van 18 tot en met 31 december 2026 – vanaf 1 januari 2027 zijn we er weer. Vrolijk kerstfeest!
+   ```
+
+   Fehlt eine Sprache, erscheint der deutsche Satz. Absätze ohne Kürzel
+   erscheinen unter „Mehr lesen“. Ganz ohne Kürzel gilt wie bisher: Titel
+   im Band, Text unter „Mehr lesen“.
 3. Rechts unter **Seite → Link/Permalink** die Adresse auf **`banner`**
    setzen, also `fuku.lu/banner/`, dann **Veröffentlichen**.
 4. Spätestens nach 15 Minuten ist das Band da. Sofort geht es mit
@@ -118,6 +130,12 @@ WordPress selbst ein und aus:
 
 Technisch: `menu-abgleich.php` liest die Seite über
 `/wp-json/wp/v2/pages?slug=banner` und schreibt `data/banner.json`. Die
+Domain nimmt es aus dem Ordner (`…/domains/<domain>/public_html`), damit
+die Generalprobe auf testss.store ihre eigene Seite liest; erlaubt sind
+`fuku.lu` und `testss.store`, sonst gilt fuku.lu. Im Shop zeigt der
+Footer-Block aus `wordpress/footer.html` dasselbe Band; die Sprache nimmt
+er von GTranslate. Wer es schliesst, sieht es auch auf der Website nicht
+mehr (gleicher Speicherplatz `fuku:banner-zu`). Die
 Website setzt den Text nur als reinen Text ein, nie als HTML. Fehlt die
 Datei, erscheint kein Band. Das alte Popup-Plugin (Hustle) zeigt nur die
 alte WordPress-Seite und kann nach dem Livegang aus.
@@ -822,12 +840,33 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    → **Header** → im Header-Bild auf den Knopf klicken → Text `Order now`
    (wird „Jetzt bestellen“ / „Commandez maintenant“ / „Bestel nu“), Link
    `/bestellen` → **Publish**.
-6. Danach auf `https://fuku.lu/bestellen` die Sprache wählen, ein Gericht
+6. **Footer wie auf der Website:** **Appearance → Widgets** →
+   „Footer Widget Area 1“ aufklappen. Die beiden vorhandenen Blöcke
+   (Restaurant-Guru-Abzeichen 2023/2024) über die drei Punkte → **Remove**
+   entfernen; sie landen unter „Inactive widgets“ und lassen sich von dort
+   zurückholen. Dann **+** → Block **Custom HTML** → den kompletten Inhalt von
+   `wordpress/footer.html` hineinkopieren → **Update**. Die Spalten 2 bis 4
+   und die Copyright-Zeile blendet `kasse.css` aus, sie bleiben unverändert.
+   Achtung: Wird „Footer Widget Area 1“ ganz leer, setzt Blocksy von selbst
+   ein Beispiel-Widget „Meet Tasty“ hinein. Dann dieses entfernen und den
+   Custom-HTML-Block wieder hineinlegen.
+   Der Block bringt auch das rote Hinweis-Band (Betriebsferien) in den Shop,
+   aus derselben Quelle wie auf der Website.
+7. **Weihnachts-Popup aus:** **Hustle → Pop-ups** → beim veröffentlichten
+   Popup „Chrismas“ auf das Zahnrad → **Unpublish**. Den Hinweis übernimmt
+   ab jetzt das rote Band (siehe „Hinweis-Banner“ oben).
+8. Logo ohne weissen Kasten und die Zahlungsarten als Karten kommen allein
+   aus `kasse.css`, dafür ist nichts weiter einzustellen.
+9. **LiteSpeed Cache → Toolbox → Purge All**, sonst sehen Besucher noch die
+   alten Seiten.
+10. Danach auf `https://fuku.lu/bestellen` die Sprache wählen, ein Gericht
    in den Warenkorb legen und **Zur Kasse** drücken: Warenkorb und Kasse
    müssen in dieser Sprache erscheinen.
 
 Rückgängig: den eingefügten Block unter „Additional CSS“ wieder löschen,
-im Header die Elemente wieder wie vorher anordnen (oben Suche, Mitte Logo,
+den Custom-HTML-Block im Footer entfernen und die beiden Guru-Blöcke aus
+„Inactive widgets“ zurück in „Footer Widget Area 1“ ziehen, das Popup in
+Hustle wieder veröffentlichen, im Header die Elemente wieder wie vorher anordnen (oben Suche, Mitte Logo,
 Konto; unten Social-Icons, Menü, Warenkorb, Knopf),
 unter **Menus → Manage Locations** wieder „Main Menu“ wählen, Knopftext
 zurück auf `Cammander` mit Link `/menu/`.

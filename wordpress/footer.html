@@ -1,0 +1,188 @@
+<!--
+  Fuku – Footer und Hinweis-Band für die WordPress-Seiten (Warenkorb, Kasse,
+  Kundenkonto), wie auf der neuen Website.
+
+  Einfügen: WP-Admin → Appearance → Widgets → „Footer Widget Area 1“ →
+  Block „Custom HTML“ → diesen ganzen Inhalt hinein → Update.
+  Aussehen kommt aus wordpress/kasse.css (Abschnitt „Footer wie die Website“).
+
+  Die Texte stehen bewusst auf Englisch: GTranslate übersetzt den Shop aus
+  dem Englischen in die Sprache, die der Gast auf der Website gewählt hat.
+-->
+<div class="fuku-footer">
+  <div class="fuku-footer__grid">
+    <div class="fuku-footer__brand">
+      <a class="fuku-brand notranslate" href="/">
+        <img src="/assets/img/logo.png" alt="" width="34" height="37" />
+        <span>
+          <span class="fuku-brand__name">Fuku</span>
+          <span class="fuku-brand__sub">Vianden</span>
+        </span>
+      </a>
+      <p>Three kitchens under one roof, in the heart of Vianden.</p>
+      <div class="fuku-socials">
+        <a href="https://www.facebook.com/Restaurant-Fuku-110551558349707/" target="_blank" rel="noopener" aria-label="Facebook">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h-2.5A4.5 4.5 0 0 0 8 7.5V10H5.5v4H8v8h4v-8h3l1-4h-4V7.5A.5.5 0 0 1 12.5 7H15Z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/restaurant_fuku/" target="_blank" rel="noopener" aria-label="Instagram">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="mailto:info@fuku.lu" aria-label="E-mail">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2.5 6 12 13 21.5 6"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <h4>The menu</h4>
+      <div class="fuku-footer__links">
+        <a href="/bestellen#sushi">Sushi</a>
+        <a href="/bestellen#chauds">Wok &amp; Chinese</a>
+        <a href="/bestellen#thai">Thai</a>
+        <a href="/bestellen#entrees">Starters</a>
+        <a href="/bestellen#boissons">Drinks</a>
+      </div>
+    </div>
+
+    <div>
+      <h4>Quick links</h4>
+      <div class="fuku-footer__links">
+        <a href="/bestellen">Order now</a>
+        <a href="/reservieren">Book a table</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Restaurant%20Fuku%2C%209%20Rue%20de%20la%20Gare%2C%209420%20Vianden%2C%20Luxembourg" target="_blank" rel="noopener">Plan your route</a>
+        <a href="/kontakt">Contact</a>
+      </div>
+    </div>
+
+    <div>
+      <h4>Opening hours</h4>
+      <div class="fuku-footer__links">
+        <span>Tuesday – Sunday</span>
+        <span>11:30 – 14:30</span>
+        <span>17:30 – 22:30</span>
+        <span class="fuku-footer__muted">Monday: Closed</span>
+      </div>
+      <p class="fuku-footer__contact notranslate">
+        <a href="mailto:info@fuku.lu">info@fuku.lu</a><br />
+        <a href="tel:+35227932586">+352 27 93 25 86</a>
+      </p>
+    </div>
+  </div>
+
+  <a class="fuku-footer__awards" href="https://restaurantguru.com/Restaurant-Fuku-a-Vianden-Vianden" target="_blank" rel="noopener">
+    <span class="fuku-footer__awards-label">Recommended by Restaurant Guru</span>
+    <span class="fuku-footer__awards-row">
+      <img src="/assets/img/guru/guru-2023.webp" width="105" height="120" alt="Restaurant Guru 2023" loading="lazy" />
+      <img src="/assets/img/guru/guru-2024.webp" width="105" height="120" alt="Restaurant Guru 2024" loading="lazy" />
+      <img src="/assets/img/guru/guru-2025.webp" width="105" height="120" alt="Restaurant Guru 2025" loading="lazy" />
+      <img src="/assets/img/guru/guru-2026.webp" width="105" height="120" alt="Restaurant Guru 2026" loading="lazy" />
+    </span>
+  </a>
+
+  <div class="fuku-footer__bottom">
+    <p class="notranslate">© <span data-fuku-year>2026</span> Restaurant Fuku · 9, Rue de la Gare · <span style="white-space: nowrap">L-9420 Vianden</span></p>
+    <nav aria-label="Legal">
+      <a href="/impressum">Legal notice</a>
+      <a href="/datenschutz">Privacy policy</a>
+      <a href="/cookies">Cookie policy</a>
+    </nav>
+  </div>
+
+  <div class="fuku-footer__credit">
+    <a class="fuku-credit" href="https://nave.lu" target="_blank" rel="noopener">
+      <span>Website by</span>
+      <img src="/assets/img/nave-mark.png" alt="" width="14" height="18" />
+      <strong class="notranslate">NAVE</strong>
+    </a>
+  </div>
+</div>
+
+<script>
+/* Jahreszahl und Hinweis-Band (Betriebsferien …) wie auf der Website.
+   Der Text kommt aus /data/banner.json (WordPress-Seite „banner“).
+   Wer das Band schliesst, sieht es auch auf der Website nicht mehr. */
+(function () {
+  document.querySelectorAll('[data-fuku-year]').forEach(function (el) {
+    el.textContent = String(new Date().getFullYear());
+  });
+
+  var ZU = 'fuku:banner-zu';
+  var TEXTE = {
+    de: ['Hinweis', 'Mehr lesen', 'Weniger', 'Schließen'],
+    fr: ['Information', 'Lire la suite', 'Moins', 'Fermer'],
+    en: ['Notice', 'Read more', 'Less', 'Close'],
+    nl: ['Mededeling', 'Meer lezen', 'Minder', 'Sluiten']
+  };
+
+  function sprache() {
+    var lang = '';
+    try { lang = (JSON.parse(localStorage.getItem('__GT_TRANSLATE_LANGS') || '{}').tgtLang) || ''; } catch (e) {}
+    if (!lang) {
+      var m = document.cookie.match(/(?:^|;\s*)googtrans=\/[a-z-]+\/([a-z-]+)/i);
+      lang = m ? m[1] : (navigator.language || 'de');
+    }
+    lang = lang.slice(0, 2).toLowerCase();
+    return TEXTE[lang] ? lang : 'de';
+  }
+
+  fetch('/data/banner.json', { cache: 'no-cache' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (b) {
+      if (!b || !b.aktiv) return;
+      var kennung = b.id + '|' + b.stand;
+      try { if (localStorage.getItem(ZU) === kennung) return; } catch (e) {}
+
+      var pro = {}, rest = [];
+      (b.absaetze || []).forEach(function (a) {
+        if (typeof a !== 'string' || !a) return;
+        var m = a.match(/^(DE|FR|EN|NL)\s*:\s*(.+)$/i);
+        if (m) pro[m[1].toLowerCase()] = m[2]; else rest.push(a);
+      });
+      var lang = sprache();
+      var titel = pro[lang] || pro.de || b.titel || rest.shift();
+      if (!titel) return;
+      var t = TEXTE[lang];
+
+      var el = document.createElement('div');
+      el.className = 'fuku-banner notranslate';
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', t[0]);
+      el.innerHTML =
+        '<div class="fuku-banner__inner">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><line x1="12" y1="7.6" x2="12.01" y2="7.6"/></svg>' +
+        '<div class="fuku-banner__body"><p class="fuku-banner__title"></p><div class="fuku-banner__text" hidden></div>' +
+        '<button class="fuku-banner__more" type="button" aria-expanded="false" hidden></button></div>' +
+        '<button class="fuku-banner__close" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>' +
+        '</div>';
+      /* Nur als Text einsetzen, nie als HTML */
+      el.querySelector('.fuku-banner__title').textContent = titel;
+      var text = el.querySelector('.fuku-banner__text');
+      rest.forEach(function (a) { var p = document.createElement('p'); p.textContent = a; text.appendChild(p); });
+      var more = el.querySelector('.fuku-banner__more');
+      var close = el.querySelector('.fuku-banner__close');
+      close.setAttribute('aria-label', t[3]);
+      if (rest.length) {
+        more.hidden = false;
+        more.textContent = t[1];
+        more.addEventListener('click', function () {
+          var offen = more.getAttribute('aria-expanded') !== 'true';
+          more.setAttribute('aria-expanded', String(offen));
+          more.textContent = offen ? t[2] : t[1];
+          text.hidden = !offen;
+        });
+      }
+      close.addEventListener('click', function () {
+        el.remove();
+        try { localStorage.setItem(ZU, kennung); } catch (e) {}
+      });
+
+      /* Unter die Kopfleiste, nicht darüber: Blocksy berechnet die
+         mitlaufende (Sticky) Kopfleiste beim Laden; ein Band darüber
+         würde sie auf dem Handy verdecken. */
+      var header = document.getElementById('header');
+      if (header) header.parentNode.insertBefore(el, header.nextSibling);
+      else document.body.insertBefore(el, document.body.firstChild);
+    })
+    .catch(function () {});
+})();
+</script>

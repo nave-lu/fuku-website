@@ -2,10 +2,10 @@
    Bestellseite – Speisekarte, Filter, Warenkorb und Checkout
    ================================================================== */
 
-import { boot, formatPrice, RESTAURANT } from './app.js?v=20261207b';
-import { t, onLangChange, apply, ALLERGENS, getLang } from './i18n.js?v=20261207b';
-import { icon, emoji } from './icons.js?v=20261207b';
-import { loadMenu, flatten, normalize, dishName, dishShort } from './menu-data.js?v=20261207b';
+import { boot, formatPrice, RESTAURANT } from './app.js?v=20261207c';
+import { t, onLangChange, apply, ALLERGENS, getLang } from './i18n.js?v=20261207c';
+import { icon, emoji } from './icons.js?v=20261207c';
+import { loadMenu, flatten, normalize, dishName, dishShort } from './menu-data.js?v=20261207c';
 
 boot();
 
