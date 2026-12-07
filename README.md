@@ -872,7 +872,11 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    darunter **Mein Konto** (angemeldet: Bestellungen, Kontodaten, Adressen,
    Abmelden; sonst „Anmelden oder registrieren“), Sprachwahl und „Jetzt
    bestellen“. Die Texte stehen im Block in allen vier Sprachen; die
-   Sprachwahl gilt danach auch auf der Website.
+   Sprachwahl gilt danach auch auf der Website. Ausserdem zeigt er im
+   Kundenkonto die Bestellungen als Karten („Bestellung #…“, Status,
+   „Ansehen“) in der Sprache des Gastes und hat ein Sicherheitsnetz für die
+   Anmeldung: Bleibt die Anmeldemaske leer (Skript von „Easy Login“ nicht
+   gelaufen), lädt die Seite einmal neu.
 7. **Weihnachts-Popup aus:** **Hustle → Pop-ups** → beim veröffentlichten
    Popup „Chrismas“ auf das Zahnrad → **Unpublish**. Den Hinweis übernimmt
    ab jetzt das rote Band (siehe „Hinweis-Banner“ oben).

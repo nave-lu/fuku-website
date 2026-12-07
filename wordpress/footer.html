@@ -246,6 +246,135 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', handyMenu);
   else handyMenu();
 
+  /* ---------- Kundenkonto: Bestellungen lesbar in der Sprache des Gastes ----------
+     WooCommerce schreibt hier Englisch (GTranslate übersetzt es teils schief:
+     „Befehl“, „Sicht“, verschluckte Leerzeichen). Kopf, Status und Knopf
+     setzen wir darum selbst, als Text in der richtigen Sprache. */
+  var KONTO = {
+    de: ['Bestellung', 'Bestellt am', 'Ansehen'],
+    fr: ['Commande', 'Commandée le', 'Voir'],
+    en: ['Order', 'Ordered on', 'View'],
+    nl: ['Bestelling', 'Besteld op', 'Bekijken']
+  };
+  var STATUS = {
+    completed: ['ok', 'Abgeschlossen', 'Terminée', 'Completed', 'Voltooid'],
+    processing: ['', 'In Bearbeitung', 'En cours', 'Processing', 'In behandeling'],
+    'on-hold': ['', 'Wartend', 'En attente', 'On hold', 'In de wacht'],
+    pending: ['', 'Zahlung offen', 'Paiement en attente', 'Pending payment', 'Wacht op betaling'],
+    cancelled: ['x', 'Storniert', 'Annulée', 'Cancelled', 'Geannuleerd'],
+    refunded: ['x', 'Erstattet', 'Remboursée', 'Refunded', 'Terugbetaald'],
+    failed: ['x', 'Fehlgeschlagen', 'Échouée', 'Failed', 'Mislukt']
+  };
+  var STATUS_TEXT = {
+    'completed': 'completed', 'processing': 'processing', 'on hold': 'on-hold',
+    'pending payment': 'pending', 'cancelled': 'cancelled', 'refunded': 'refunded', 'failed': 'failed'
+  };
+
+  function statusPill(el, slug) {
+    var s = STATUS[slug];
+    if (!s) return;
+    var i = { de: 1, fr: 2, en: 3, nl: 4 }[sprache()];
+    el.textContent = s[i];
+    el.className += ' notranslate fuku-pill' + (s[0] ? ' fuku-pill--' + s[0] : '');
+  }
+
+  function kontoSeiten() {
+    var lang = sprache(), k = KONTO[lang];
+
+    /* Liste „Bestellungen“: Kopf „Bestellung #…“, Status als Etikett, Knopf */
+    document.querySelectorAll('.woocommerce-orders-table tbody tr').forEach(function (tr) {
+      var nr = tr.querySelector('.woocommerce-orders-table__cell-order-number a');
+      if (nr) {
+        nr.textContent = k[0] + ' ' + nr.textContent.trim();
+        nr.classList.add('notranslate');
+      }
+      var st = tr.querySelector('.woocommerce-orders-table__cell-order-status');
+      var m = tr.className.match(/--status-([a-z-]+)/);
+      if (st && m) {
+        var pill = document.createElement('span');
+        st.textContent = '';
+        st.appendChild(pill);
+        statusPill(pill, m[1]);
+      }
+      tr.querySelectorAll('.woocommerce-orders-table__cell-order-actions .button.view').forEach(function (b) {
+        b.textContent = k[2];
+        b.classList.add('notranslate');
+      });
+      var det = tr.querySelector('.woocommerce-orders-table__cell-pi_dtt');
+      if (det && !det.textContent.trim()) det.classList.add('fuku-leer');
+    });
+
+    /* Einzelne Bestellung: Satz „Order #… was placed on … and is currently …“
+       als Kopf-Karte, die Liefer-/Abholangaben als eigene Karte */
+    var satz = document.querySelector('.woocommerce-MyAccount-content > p mark.order-number');
+    if (satz) {
+      var p = satz.parentNode;
+      var datum = p.querySelector('mark.order-date');
+      var stat = p.querySelector('mark.order-status');
+      var kopf = document.createElement('div');
+      kopf.className = 'fuku-order-head notranslate';
+      var h = document.createElement('p');
+      h.className = 'fuku-order-head__nr';
+      h.textContent = k[0] + ' #' + satz.textContent.trim();
+      kopf.appendChild(h);
+      if (stat) {
+        var slug = STATUS_TEXT[stat.textContent.trim().toLowerCase()];
+        if (slug) {
+          var pill = document.createElement('span');
+          kopf.appendChild(pill);
+          statusPill(pill, slug);
+        }
+      }
+      if (datum) {
+        var dt = document.createElement('p');
+        dt.className = 'fuku-order-head__date';
+        dt.textContent = k[1] + ' ' + datum.textContent.trim();
+        kopf.appendChild(dt);
+      }
+      p.parentNode.replaceChild(kopf, p);
+    }
+    var meta = document.querySelectorAll('.woocommerce-order-details > p[class^="pi-order-"]');
+    if (meta.length) {
+      var box = document.createElement('div');
+      box.className = 'fuku-order-meta';
+      meta[0].parentNode.insertBefore(box, meta[0]);
+      meta.forEach(function (x) { box.appendChild(x); });
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', kontoSeiten);
+  else kontoSeiten();
+
+  /* ---------- Sicherheitsnetz Anmeldung ----------
+     Die Anmeldemaske (Plugin „Easy Login“) kommt leer vom Server; erst das
+     Skript des Plugins schaltet „Anmelden“ ein. Lief es nicht (am 7.12.2026
+     einmal auf einem iPhone gesehen: nur die zwei Reiter, keine Felder),
+     lädt die Seite einmal neu. Klappt es dann noch nicht, wird wenigstens
+     die Anmeldung sichtbar – gesendet wird nur per POST, nie mit dem
+     Passwort in der Adresse. */
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      var box = document.querySelector('.xoo-el-form-inline');
+      if (!box) return;
+      var KEY = 'fuku:login-neu';
+      if (box.querySelector('.xoo-el-section.xoo-el-active')) {
+        try { sessionStorage.removeItem(KEY); } catch (e) {}
+        return;
+      }
+      var schon = false;
+      try { schon = sessionStorage.getItem(KEY) === location.pathname; } catch (e) {}
+      if (!schon) {
+        try { sessionStorage.setItem(KEY, location.pathname); } catch (e) {}
+        location.reload();
+        return;
+      }
+      box.querySelectorAll('form').forEach(function (f) { f.method = 'post'; });
+      var sec = box.querySelector('.xoo-el-section[data-section="login"]');
+      var tab = box.querySelector('li[data-tab="login"]');
+      if (sec) sec.classList.add('xoo-el-active');
+      if (tab) tab.classList.add('xoo-el-active');
+    }, 1500);
+  });
+
   fetch('/data/banner.json', { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (b) {
