@@ -100,12 +100,53 @@ body h3 {
   backdrop-filter: blur(12px);
 }
 
+/* Eine Kopfzeile wie auf der Website (Blocksy: alles in „Bottom Row“),
+   mit feiner Linie darunter statt darüber */
 #header [data-row='bottom'] {
-  border-top: 1px solid var(--fuku-line);
+  border-top: 0;
+  border-bottom: 1px solid var(--fuku-line) !important;
 }
 
 #header .ct-header-search {
   display: none;
+}
+
+/* Sprachwahl von GTranslate ausblenden: Die Sprache kommt von der Website
+   mit (Cookie „googtrans“ beim Klick auf „Zur Kasse“). */
+.gt_float_switcher,
+.gtranslate_wrapper .gt_float_switcher {
+  display: none !important;
+}
+
+/* Beim Scrollen (Sticky) die Farben behalten: Knopf rot, Symbole dunkel */
+#header .ct-button,
+#header [data-sticky] .ct-button {
+  background: var(--fuku-brand) !important;
+  color: #ffffff !important;
+}
+
+#header .ct-button:hover,
+#header [data-sticky] .ct-button:hover {
+  background: var(--fuku-brand-deep) !important;
+}
+
+#header .ct-cart-item,
+#header .ct-account-item,
+#header [data-sticky] .ct-cart-item,
+#header [data-sticky] .ct-account-item,
+#header [data-sticky] .ct-menu-link {
+  color: var(--fuku-ink) !important;
+}
+
+#header .ct-cart-item svg,
+#header .ct-account-item svg,
+#header .ct-toggle svg {
+  fill: var(--fuku-ink) !important;
+}
+
+#header .ct-cart-item .ct-dynamic-count-cart {
+  background: var(--fuku-brand) !important;
+  color: #ffffff !important;
 }
 
 #header .menu > li > a,
@@ -454,6 +495,86 @@ body h3 {
 .woocommerce input[type='radio'],
 .woocommerce input[type='checkbox'] {
   accent-color: var(--fuku-brand);
+}
+
+/* Lieferung / Abholen (Plugin „Delivery Date & Time“) als Umschalter wie
+   auf der Website: helle Fläche, gewählte Seite weiss mit dunkler Schrift */
+.pi_delivery_type .woocommerce-input-wrapper {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--fuku-paper-warm);
+}
+
+.pi_delivery_type .woocommerce-input-wrapper input.input-radio {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pi_delivery_type .woocommerce-input-wrapper label.radio {
+  flex: 1;
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--fuku-muted) !important;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.18s, color 0.18s, box-shadow 0.18s;
+}
+
+.pi_delivery_type .woocommerce-input-wrapper input.input-radio:checked + label.radio {
+  background: #ffffff !important;
+  color: var(--fuku-ink) !important;
+  box-shadow: 0 1px 3px rgba(23, 17, 14, 0.12);
+}
+
+.pi_delivery_type .woocommerce-input-wrapper input.input-radio:focus-visible + label.radio {
+  outline: 2px solid var(--fuku-brand);
+  outline-offset: 2px;
+}
+
+/* ---------- Handy ---------- */
+@media (max-width: 689px) {
+  .woocommerce-checkout #customer_details .col-1,
+  .woocommerce-checkout #customer_details .col-2,
+  .woocommerce .cart_totals,
+  .woocommerce-checkout #order_review,
+  .woocommerce-checkout-review-order,
+  .xoo-el-form-container.xoo-el-form-inline {
+    padding: 1rem;
+    border-radius: 18px;
+  }
+
+  /* Warenkorb-Tabelle: Zeilen als Karten statt enger Spalten */
+  .woocommerce-cart-form table.shop_table th:first-child,
+  .woocommerce-cart-form table.shop_table td:first-child {
+    padding-left: 14px;
+  }
+
+  .woocommerce-cart-form table.shop_table td.actions {
+    padding: 14px;
+  }
+
+  .woocommerce .coupon {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .woocommerce .coupon input.input-text,
+  .woocommerce .coupon .button {
+    width: 100% !important;
+  }
+
+  /* Bestellknopf immer gut erreichbar, volle Breite */
+  .woocommerce .checkout-button,
+  .woocommerce #place_order {
+    width: 100%;
+  }
 }
 
 /* ---------- Bestellbestätigung ---------- */

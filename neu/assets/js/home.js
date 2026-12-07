@@ -2,9 +2,9 @@
    Startseite – Zahlen und Empfehlungen aus der Speisekarte
    ================================================================== */
 
-import { boot, formatPrice } from './app.js?v=20261206e';
-import { t, onLangChange, getLang, apply } from './i18n.js?v=20261206e';
-import { loadMenu, flatten, countIn, dishName } from './menu-data.js?v=20261206e';
+import { boot, formatPrice } from './app.js?v=20261207b';
+import { t, onLangChange, getLang, apply } from './i18n.js?v=20261207b';
+import { loadMenu, flatten, countIn, dishName } from './menu-data.js?v=20261207b';
 
 boot();
 

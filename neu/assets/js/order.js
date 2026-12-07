@@ -2,10 +2,10 @@
    Bestellseite – Speisekarte, Filter, Warenkorb und Checkout
    ================================================================== */
 
-import { boot, formatPrice, RESTAURANT } from './app.js?v=20261206e';
-import { t, onLangChange, apply, ALLERGENS, getLang } from './i18n.js?v=20261206e';
-import { icon, emoji } from './icons.js?v=20261206e';
-import { loadMenu, flatten, normalize, dishName, dishShort } from './menu-data.js?v=20261206e';
+import { boot, formatPrice, RESTAURANT } from './app.js?v=20261207b';
+import { t, onLangChange, apply, ALLERGENS, getLang } from './i18n.js?v=20261207b';
+import { icon, emoji } from './icons.js?v=20261207b';
+import { loadMenu, flatten, normalize, dishName, dishShort } from './menu-data.js?v=20261207b';
 
 boot();
 
@@ -557,6 +557,7 @@ function setQty(orderId, qty) {
   saveCart();
   syncOrderId(orderId);
   renderCart();
+  if (next > 0) warmUpCheckout();
 }
 
 const addOne = (orderId) => {
@@ -764,46 +765,184 @@ function detailFoot(dish) {
 /* ------------------------------------------------------------------
    Checkout – Warenkorb an WooCommerce übergeben
    ------------------------------------------------------------------ */
-async function pushToWooCommerce(lines) {
-  // Nonce holen; ohne sie weist die Store API Schreibzugriffe ab.
-  //
-  // Bewusst OHNE den Kopf „Cart-Token“: Mit ihm legt WooCommerce den
-  // Warenkorb in einer eigenen Sitzung ab, für die der Browser kein Cookie
-  // bekommt – ein neuer Besucher stünde auf /checkout/ mit leerem Warenkorb
-  // da. Ohne ihn setzt WooCommerce sein Sitzungs-Cookie, und die Kasse sieht
-  // genau diesen Warenkorb (am 6.12.2026 gegen fuku.lu geprüft).
-  const probe = await fetch(`${WOO.store}/cart`, { credentials: 'include' });
-  if (!probe.ok || !(probe.headers.get('content-type') || '').includes('json')) {
-    throw new Error(`Store API antwortet nicht richtig (${probe.status})`);
-  }
+/*
+ * Jede Anfrage an WordPress dauert auf dem Server rund eine Sekunde. Darum:
+ * - Die Nonce wird schon geholt, sobald etwas im Warenkorb liegt, und nicht
+ *   erst beim Klick auf „Zur Kasse“.
+ * - Leeren und alle Gerichte gehen in EINER Sammelanfrage (/batch) hinüber.
+ *   Der Endpunkt reicht die Nonce nur weiter, wenn sie in jeder Teilanfrage
+ *   selbst steht (am 7.12.2026 auf testss.store geprüft).
+ *
+ * Bewusst OHNE den Kopf „Cart-Token“: Mit ihm legt WooCommerce den
+ * Warenkorb in einer eigenen Sitzung ab, für die der Browser kein Cookie
+ * bekommt – ein neuer Besucher stünde auf /checkout/ mit leerem Warenkorb
+ * da. Ohne ihn setzt WooCommerce sein Sitzungs-Cookie, und die Kasse sieht
+ * genau diesen Warenkorb (am 6.12.2026 gegen fuku.lu geprüft).
+ */
+const NONCE_MAX_ALTER = 10 * 60 * 1000;
+let wooCart = null; // { promise, zeit }
 
-  let nonce = probe.headers.get('nonce') || '';
+/** Serverwarenkorb abfragen: liefert Nonce und Anzahl der Artikel. */
+function fetchWooCart({ frisch = false } = {}) {
+  if (!frisch && wooCart && Date.now() - wooCart.zeit < NONCE_MAX_ALTER) return wooCart.promise;
+  const promise = fetch(`${WOO.store}/cart`, { credentials: 'include' }).then(async (res) => {
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('json')) {
+      throw new Error(`Store API antwortet nicht richtig (${res.status})`);
+    }
+    const data = await res.json();
+    return { nonce: res.headers.get('nonce') || '', items: Number(data.items_count) || 0 };
+  });
+  wooCart = { promise, zeit: Date.now() };
+  promise.catch(() => {
+    if (wooCart?.promise === promise) wooCart = null;
+  });
+  return promise;
+}
+
+/** Im Hintergrund vorbereiten, damit „Zur Kasse“ nicht warten muss. */
+function warmUpCheckout() {
+  if (!state.cart.size) return;
+  const los = () => fetchWooCart().catch(() => {});
+  if ('requestIdleCallback' in window) requestIdleCallback(los, { timeout: 2000 });
+  else setTimeout(los, 300);
+}
+
+const wooItem = ({ dish, choice, options, qty }) => {
+  const item = { id: choice ? choice.id : dish.id, quantity: qty };
+  // Bei freier Auswahl verlangt WooCommerce die gewählten Werte je Attribut.
+  if (options) item.variation = choice.pick.map((group, i) => ({ attribute: group.attribute, value: options[i].value }));
+  return item;
+};
+
+/** Leeren und alle Gerichte in Sammelanfragen (je höchstens 25 Teile). */
+async function pushBatch(lines, nonce) {
+  const route = '/wc/store/v1';
+  const teile = [
+    { path: `${route}/cart/items`, method: 'DELETE', line: null },
+    ...lines.map((line) => ({ path: `${route}/cart/add-item`, method: 'POST', body: wooItem(line), line })),
+  ];
+
+  const failed = [];
+  for (let i = 0; i < teile.length; i += 25) {
+    const stueck = teile.slice(i, i + 25);
+    const res = await fetch(`${WOO.store}/batch`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json', Nonce: nonce },
+      body: JSON.stringify({
+        requests: stueck.map(({ path, method, body }) => ({ path, method, body, headers: { Nonce: nonce } })),
+      }),
+    });
+    if (res.status !== 207 && res.status !== 200) throw new Error(`Sammelanfrage abgelehnt (${res.status})`);
+    nonce = res.headers.get('nonce') || nonce;
+
+    const antworten = (await res.json()).responses || [];
+    if (antworten.length !== stueck.length) throw new Error('Sammelanfrage unvollständig beantwortet');
+    antworten.forEach((antwort, j) => {
+      const status = Number(antwort.status) || 0;
+      const { line } = stueck[j];
+      if (status === 401 || status === 403) throw new Error(`Nonce abgelehnt (${status})`);
+      if (line && (status < 200 || status >= 300)) failed.push({ orderId: line.orderId, dish: line.dish, status });
+      if (!line && status >= 300) throw new Error(`Warenkorb liess sich nicht leeren (${status})`);
+    });
+  }
+  return failed;
+}
+
+/** Rückfallebene: einzeln nacheinander, wie bis Dezember 2026. */
+async function pushOneByOne(lines, nonce) {
   const senden = async (pfad, optionen) => {
     const headers = { 'Content-Type': 'application/json' };
     if (nonce) headers.Nonce = nonce;
     const res = await fetch(`${WOO.store}${pfad}`, { ...optionen, headers, credentials: 'include' });
-    // Jede Antwort bringt eine frische Nonce mit – für die nächste Anfrage.
     nonce = res.headers.get('nonce') || nonce;
     return res;
   };
 
-  // Vorhandenen Serverwarenkorb leeren, damit nichts doppelt landet.
   await senden('/cart/items', { method: 'DELETE' });
-
-  // Nacheinander übertragen: der /batch-Endpunkt reicht die Nonce nicht an
-  // seine Teilanfragen weiter und quittiert jedes add-item mit 401.
   const failed = [];
-  for (const { orderId, qty, dish, choice, options } of lines) {
-    const item = { id: choice ? choice.id : dish.id, quantity: qty };
-    // Bei freier Auswahl verlangt WooCommerce die gewählten Werte je Attribut.
-    if (options) item.variation = choice.pick.map((group, i) => ({ attribute: group.attribute, value: options[i].value }));
+  for (const line of lines) {
+    const res = await senden('/cart/add-item', { method: 'POST', body: JSON.stringify(wooItem(line)) });
+    if (!res.ok) failed.push({ orderId: line.orderId, dish: line.dish, status: res.status });
+  }
+  return failed;
+}
 
-    const res = await senden('/cart/add-item', { method: 'POST', body: JSON.stringify(item) });
-    if (!res.ok) failed.push({ orderId, dish, status: res.status });
+async function pushToWooCommerce(lines) {
+  let failed;
+  try {
+    const { nonce } = await fetchWooCart();
+    failed = await pushBatch(lines, nonce);
+  } catch (err) {
+    // Abgelaufene Nonce, alter Server ohne /batch … – sicherer langsamer Weg.
+    console.warn('Sammelanfrage nicht möglich, übertrage einzeln:', err);
+    const { nonce } = await fetchWooCart({ frisch: true });
+    failed = await pushOneByOne(lines, nonce);
   }
 
   if (failed.length === lines.length) throw new Error('Kein Artikel konnte übernommen werden');
   return failed;
+}
+
+/*
+ * Der Warenkorb der Website bleibt nach „Zur Kasse“ stehen. Wer aus der Kasse
+ * zurück auf die Website geht, findet seine Gerichte so wieder; ein erneutes
+ * „Zur Kasse“ ersetzt den Serverwarenkorb, nichts landet doppelt.
+ * Geleert wird er erst, wenn WooCommerce selbst nichts mehr im Warenkorb hat –
+ * also nach der Bestellung (oder wenn der Gast ihn in der Kasse geleert hat).
+ */
+const UEBERGEBEN_KEY = 'fuku:uebergeben';
+
+function markHandedOver() {
+  try {
+    localStorage.setItem(UEBERGEBEN_KEY, String(Date.now()));
+  } catch {
+    /* Speicher blockiert – dann bleibt der Warenkorb einfach stehen */
+  }
+}
+
+async function reconcileAfterCheckout() {
+  let markiert = null;
+  try {
+    markiert = localStorage.getItem(UEBERGEBEN_KEY);
+  } catch {
+    return;
+  }
+  if (!markiert) return;
+  if (!state.cart.size) {
+    localStorage.removeItem(UEBERGEBEN_KEY);
+    return;
+  }
+  try {
+    const { items } = await fetchWooCart({ frisch: true });
+    if (items === 0) {
+      state.cart.clear();
+      saveCart();
+      localStorage.removeItem(UEBERGEBEN_KEY);
+      renderMenu();
+      renderCart();
+    }
+  } catch {
+    /* Shop nicht erreichbar – Warenkorb vorsichtshalber behalten */
+  }
+}
+
+/** Sprache der Website an die Shop-Übersetzung (GTranslate) weitergeben. */
+function passLanguageToShop() {
+  const lang = getLang();
+  const wert = `/en/${lang}`;
+  const ablauf = `; path=/; max-age=${60 * 60 * 24 * 30}; SameSite=Lax`;
+  document.cookie = `googtrans=${wert}${ablauf}`;
+  // GTranslate setzt das Cookie teils auch für die ganze Domain – beide gleich halten.
+  if (location.hostname.includes('.')) document.cookie = `googtrans=${wert}${ablauf}; domain=.${location.hostname.replace(/^www\./, '')}`;
+  // Die neuere GTranslate-Bibliothek liest zuerst ihren eigenen Speicher und
+  // richtet sich sonst nach der Browsersprache (am 7.12.2026 geprüft).
+  try {
+    localStorage.setItem('__GT_TRANSLATE_LANGS', JSON.stringify({ srcLang: 'en', tgtLang: lang }));
+    localStorage.setItem('gt_autoswitch', '1');
+  } catch {
+    /* Speicher blockiert – dann gilt nur das Cookie */
+  }
 }
 
 /** Bestellung als E-Mail-Text – Rückfallebene, falls die API nicht erreichbar ist. */
@@ -860,9 +999,9 @@ async function checkout(button) {
       });
       return;
     }
-    // Lokalen Warenkorb leeren – ab hier führt WooCommerce.
-    state.cart.clear();
-    saveCart();
+    // Warenkorb der Website NICHT leeren (siehe reconcileAfterCheckout).
+    markHandedOver();
+    passLanguageToShop();
     window.location.href = WOO.checkout;
   } catch (err) {
     console.error('Checkout:', err);
@@ -1118,6 +1257,20 @@ loadMenu()
     });
 
     jumpToHash();
+    reconcileAfterCheckout().finally(warmUpCheckout);
+
+    // Zurück-Taste aus der Kasse: Der Browser zeigt die Seite aus seinem
+    // Speicher, mit „Wird übertragen …“ auf dem Knopf. Zurücksetzen und den
+    // Warenkorb mit WooCommerce abgleichen.
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      $$('[data-checkout]').forEach((btn) => {
+        btn.dataset.busy = 'false';
+      });
+      wooCart = null;
+      mountCarts();
+      reconcileAfterCheckout();
+    });
   })
   .catch((err) => {
     console.error('Speisekarte konnte nicht geladen werden:', err);

@@ -183,13 +183,33 @@ an den Gast bei uns an. Auf dem Server ist `TEST_MAIL` nie gesetzt.
 Der Warenkorb wird im Browser aufgebaut und erst beim Klick auf „Zur Kasse“
 an WooCommerce übergeben:
 
-1. `GET /wp-json/wc/store/v1/cart` – holt Nonce und Cart-Token
-2. `DELETE /wp-json/wc/store/v1/cart/items` – leert einen alten Serverwarenkorb
-3. `POST /wp-json/wc/store/v1/cart/add-item` je Position
-4. Weiterleitung auf `/checkout/`
+1. `GET /wp-json/wc/store/v1/cart` – holt den Nonce. Das passiert schon im
+   Hintergrund, sobald das erste Gericht im Warenkorb liegt (bis 10 Minuten
+   gültig), damit der Klick nicht darauf warten muss.
+2. `POST /wp-json/wc/store/v1/batch` – in **einer** Anfrage: alten
+   Serverwarenkorb leeren (`DELETE …/cart/items`) und alle Positionen
+   hinzufügen (`POST …/cart/add-item`), höchstens 25 Teile je Anfrage
+3. Weiterleitung auf `/checkout/` (ohne Anmeldung zuerst `/my-account/`)
+
+Jede WordPress-Anfrage dauert auf Hostinger etwa eine Sekunde. Früher ging
+jede Position einzeln hinüber (6–10 Sekunden bei einer normalen Bestellung),
+mit dem Batch sind es etwa 1,5 Sekunden bis zur Weiterleitung.
 
 Ab da führt WooCommerce: Lieferung oder Abholung, Zeitfenster, Zahlung und
 Bestätigungsmail bleiben unverändert.
+
+**Warenkorb bleibt erhalten:** Nach der Übergabe wird der Warenkorb auf der
+Website nicht gelöscht, sondern nur markiert (`fuku:uebergeben`). Wer aus
+der Kasse über „Startseite“ oder „Speisekarte“ zurückkommt, findet seine
+Gerichte wieder. Erst wenn der Serverwarenkorb leer ist (Bestellung
+abgeschlossen), leert sich beim nächsten Besuch auch der Warenkorb der
+Website.
+
+**Sprache:** Beim Klick auf „Zur Kasse“ wird die gewählte Sprache an
+GTranslate weitergegeben (Cookie `googtrans` und `localStorage`
+`__GT_TRANSLATE_LANGS`). Der Shop erscheint dann in derselben Sprache; die
+Übersetzung setzt nach ein bis zwei Sekunden ein, weil GTranslate im
+Browser über Google übersetzt.
 
 **Wichtig für den Livegang:** Die Seite muss unter derselben Domain wie
 WordPress laufen (`fuku.lu`). Nur dann gelten Session-Cookie und Nonce. Liegt
@@ -201,12 +221,13 @@ Schlägt die Übertragung fehl, bleibt der Warenkorb erhalten und es erscheint
 ein Hinweis mit der Möglichkeit, die Bestellung als vorbereitete E-Mail zu
 senden. So geht keine Bestellung verloren.
 
-### Der `/batch`-Endpunkt wird bewusst nicht verwendet
+### Der `/batch`-Endpunkt braucht den Nonce in jeder Teilanfrage
 
 WooCommerce reicht den Nonce-Header nicht an die Teilanfragen von
-`/wp-json/wc/store/v1/batch` weiter; jedes `add-item` darin scheitert mit
-`401 woocommerce_rest_missing_nonce`. Die Positionen werden deshalb
-nacheinander übertragen.
+`/wp-json/wc/store/v1/batch` weiter; ohne eigenen Header scheitert jedes
+`add-item` mit `401 woocommerce_rest_missing_nonce`. Deshalb trägt jede
+Teilanfrage `headers: { Nonce }`. Schlägt der Batch trotzdem fehl, überträgt
+`order.js` die Positionen wie früher einzeln.
 
 ### Kasse im neuen Look
 
@@ -786,14 +807,28 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    **Die Texte englisch eintragen.** GTranslate übersetzt den Shop aus dem
    Englischen. Deutsche Wörter würden falsch übersetzt: Aus „Cammander“
    wurde so „Kommandant“, aus „Home“ wurde „Heim“.
-4. Den orangen Knopf oben rechts ändern: wieder **Appearance → Customize**
+4. **Kopfleiste in einer Zeile wie auf der Website:** **Appearance →
+   Customize → Header**. Im Header-Bild unten:
+   - Desktop: aus der oberen und mittleren Zeile Suche, Social-Icons und
+     Konto entfernen (Element anklicken → Papierkorb), dann in der
+     **unteren Zeile** (Bottom Row) links das Logo, rechts Menü, Warenkorb,
+     Konto und Knopf. Nur die untere Zeile bleibt beim Scrollen oben
+     stehen (Sticky), deshalb alles dort hinein.
+   - Mobil (Symbol Handy unten links): untere Zeile links Logo, rechts
+     Warenkorb und Menü-Knopf.
+   → **Publish**. Die Sprachflagge von GTranslate blendet `kasse.css` aus;
+   die Sprache kommt von der Website mit.
+5. Den orangen Knopf oben rechts ändern: wieder **Appearance → Customize**
    → **Header** → im Header-Bild auf den Knopf klicken → Text `Order now`
    (wird „Jetzt bestellen“ / „Commandez maintenant“ / „Bestel nu“), Link
    `/bestellen` → **Publish**.
-5. Danach `https://fuku.lu/cart/` mit einem Artikel im Warenkorb in jeder
-   Sprache ansehen (Flagge oben links).
+6. Danach auf `https://fuku.lu/bestellen` die Sprache wählen, ein Gericht
+   in den Warenkorb legen und **Zur Kasse** drücken: Warenkorb und Kasse
+   müssen in dieser Sprache erscheinen.
 
 Rückgängig: den eingefügten Block unter „Additional CSS“ wieder löschen,
+im Header die Elemente wieder wie vorher anordnen (oben Suche, Mitte Logo,
+Konto; unten Social-Icons, Menü, Warenkorb, Knopf),
 unter **Menus → Manage Locations** wieder „Main Menu“ wählen, Knopftext
 zurück auf `Cammander` mit Link `/menu/`.
 
