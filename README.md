@@ -753,20 +753,49 @@ von selbst auf die Website kommen.
 
 ### 7. Kasse im neuen Look und Menü (WP-Admin)
 
-1. Diese Adresse öffnen – das ist **Design → Anpassen**, gleich mit dem
+So am 7.12.2026 auf testss.store (Kopie von fuku.lu) durchgespielt.
+
+**WP-Admin öffnen:** `/wp-admin/` führt auf eine 404-Seite, weil ein
+Sicherheits-Plugin die Anmeldung versteckt. Stattdessen hPanel →
+**WordPress → Aperçu** → etwas nach unten scrollen → rechts im Kasten
+„Modifier le site web“ → **Admin WordPress**. Hostinger meldet dich direkt
+an, ohne Passwort. Der WP-Admin ist auf Englisch.
+
+1. Diese Adresse öffnen – das ist **Appearance → Customize**, gleich mit dem
    Warenkorb in der Vorschau:
    `https://fuku.lu/wp-admin/customize.php?url=https://fuku.lu/cart/`
-2. In der linken Leiste unter „Kern“ bzw. „Core“ auf **Zusätzliches CSS**.
-   Vorhandenes CSS stehen lassen, darunter den **kompletten Inhalt** von
-   `wordpress/kasse.css` einfügen → oben **Veröffentlichen**.
-3. **Design → Menüs** → das Hauptmenü auswählen. Unter **Individuelle
-   Links** vier Einträge anlegen: `/` „Startseite“, `/bestellen` „Karte &
-   Bestellen“, `/reservieren` „Reservieren“, `/kontakt` „Kontakt“. Die alten
-   Einträge („Kommandant“, Kategorien) entfernen → **Menü speichern**.
-4. Danach `https://fuku.lu/cart/` mit einem Artikel im Warenkorb in jeder
-   Sprache ansehen (GTranslate übersetzt die Menüwörter maschinell).
+2. Links ganz unten **Additional CSS**. Das vorhandene CSS (ein paar Zeilen
+   für die Footer-Icons) stehen lassen. Den **kompletten Inhalt** von
+   `wordpress/kasse.css` **darüber** einfügen, sodass die Zeile `@import …`
+   ganz oben steht → oben **Publish**.
+3. **Appearance → Menus** → oben **create a new menu** → Name „Fuku neu“,
+   bei „Menu location“ **Header Menu 1** und **Mobile Menu** anhaken →
+   **Create Menu**. Dann links **Custom Links** aufklappen und nacheinander
+   anlegen (URL, Link Text → **Add to Menu**):
 
-Rückgängig: den eingefügten Block unter „Zusätzliches CSS“ wieder löschen.
+   | URL | Link Text | wird auf DE / FR / NL zu |
+   | --- | --- | --- |
+   | `/` | `Home page` | Startseite / Page d'accueil / Startpagina |
+   | `/bestellen` | `Menu & Order` | Speisekarte & Bestellung / Menu et commande / Menukaart & Bestellen |
+   | `/reservieren` | `Reservations` | Reservierungen / Réservations / Reserveringen |
+   | `/kontakt` | `Contact` | Kontakt / Contact / Contact |
+
+   → **Save Menu**. Das alte „Main Menu“ bleibt unverändert erhalten. Zurück
+   geht es, indem man dort die beiden Haken wieder setzt.
+
+   **Die Texte englisch eintragen.** GTranslate übersetzt den Shop aus dem
+   Englischen. Deutsche Wörter würden falsch übersetzt: Aus „Cammander“
+   wurde so „Kommandant“, aus „Home“ wurde „Heim“.
+4. Den orangen Knopf oben rechts ändern: wieder **Appearance → Customize**
+   → **Header** → im Header-Bild auf den Knopf klicken → Text `Order now`
+   (wird „Jetzt bestellen“ / „Commandez maintenant“ / „Bestel nu“), Link
+   `/bestellen` → **Publish**.
+5. Danach `https://fuku.lu/cart/` mit einem Artikel im Warenkorb in jeder
+   Sprache ansehen (Flagge oben links).
+
+Rückgängig: den eingefügten Block unter „Additional CSS“ wieder löschen,
+unter **Menus → Manage Locations** wieder „Main Menu“ wählen, Knopftext
+zurück auf `Cammander` mit Link `/menu/`.
 
 ### 8. E-Mail-Versand prüfen (hPanel)
 
