@@ -867,7 +867,12 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    ein Beispiel-Widget „Meet Tasty“ hinein. Dann dieses entfernen und den
    Custom-HTML-Block wieder hineinlegen.
    Der Block bringt auch das rote Hinweis-Band (Betriebsferien) in den Shop,
-   aus derselben Quelle wie auf der Website.
+   aus derselben Quelle wie auf der Website, und baut das **Handy-Menü** wie
+   auf der Website: Startseite, Karte & Bestellen, Reservieren, Kontakt,
+   darunter **Mein Konto** (angemeldet: Bestellungen, Kontodaten, Adressen,
+   Abmelden; sonst „Anmelden oder registrieren“), Sprachwahl und „Jetzt
+   bestellen“. Die Texte stehen im Block in allen vier Sprachen; die
+   Sprachwahl gilt danach auch auf der Website.
 7. **Weihnachts-Popup aus:** **Hustle → Pop-ups** → beim veröffentlichten
    Popup „Chrismas“ auf das Zahnrad → **Unpublish**. Den Hinweis übernimmt
    ab jetzt das rote Band (siehe „Hinweis-Banner“ oben).
@@ -875,7 +880,8 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    Konto-Symbol, heller Aufklapp-Warenkorb, Handy-Menü), Logo ohne weissen
    Kasten und die Zahlungsarten als Karten kommen allein aus `kasse.css`.
    „Home page“ ist oben am Desktop ausgeblendet, weil das Logo zur
-   Startseite führt; im Handy-Menü bleibt der Eintrag.
+   Startseite führt. Am Handy ersetzt der Footer-Block (Punkt 6) die
+   Einträge des WordPress-Menüs durch das Menü der Website.
 9. **LiteSpeed Cache → Toolbox → Purge All**, sonst sehen Besucher noch die
    alten Seiten.
 10. Danach auf `https://fuku.lu/bestellen` die Sprache wählen, ein Gericht

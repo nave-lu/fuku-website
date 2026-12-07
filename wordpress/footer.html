@@ -148,6 +148,104 @@
     return TEXTE[lang] ? lang : 'de';
   }
 
+  /* ---------- Handy-Menü wie auf der Website, dazu „Mein Konto“ ----------
+     Ersetzt die Einträge des Blocksy-Menüs (Offcanvas) durch dieselben
+     Links, Sprachfelder und denselben Knopf wie auf der Website. Texte in
+     der Sprache des Gastes, darum „notranslate“ (sonst übersetzt GTranslate
+     sie ein zweites Mal). */
+  var MENU = {
+    de: ['Startseite', 'Karte & Bestellen', 'Reservieren', 'Kontakt', 'Jetzt bestellen', 'Mein Konto', 'Bestellungen', 'Kontodaten', 'Adressen', 'Abmelden', 'Anmelden oder registrieren'],
+    fr: ['Accueil', 'Carte & commande', 'Réserver', 'Contact', 'Commander', 'Mon compte', 'Commandes', 'Détails du compte', 'Adresses', 'Se déconnecter', 'Se connecter ou s’inscrire'],
+    en: ['Home', 'Menu & ordering', 'Book a table', 'Contact', 'Order now', 'My account', 'Orders', 'Account details', 'Addresses', 'Log out', 'Log in or register'],
+    nl: ['Home', 'Kaart & bestellen', 'Reserveren', 'Contact', 'Nu bestellen', 'Mijn account', 'Bestellingen', 'Accountgegevens', 'Adressen', 'Afmelden', 'Inloggen of registreren']
+  };
+  var SPRACHEN = [['de', 'Deutsch'], ['fr', 'Français'], ['en', 'English'], ['nl', 'Nederlands']];
+
+  function spracheWechseln(lang) {
+    var ablauf = '; path=/; max-age=' + 60 * 60 * 24 * 30 + '; SameSite=Lax';
+    document.cookie = 'googtrans=/en/' + lang + ablauf;
+    if (location.hostname.indexOf('.') > -1) {
+      document.cookie = 'googtrans=/en/' + lang + ablauf + '; domain=.' + location.hostname.replace(/^www\./, '');
+    }
+    try {
+      localStorage.setItem('__GT_TRANSLATE_LANGS', JSON.stringify({ srcLang: 'en', tgtLang: lang }));
+      localStorage.setItem('fuku:lang', lang); /* auch die Website spricht dann so */
+    } catch (e) {}
+    location.reload();
+  }
+
+  function handyMenu() {
+    /* Blocksy hat zwei Fassungen (Desktop/Handy) – hier zählt die fürs Handy */
+    var inner = document.querySelector('#offcanvas .ct-panel-content[data-device="mobile"] .ct-panel-content-inner') ||
+      document.querySelector('#offcanvas .ct-panel-content-inner');
+    if (!inner || inner.querySelector('.fuku-mnav')) return;
+    var lang = sprache(), m = MENU[lang];
+    var drin = document.body.classList.contains('logged-in');
+    /* Abmelden: der WooCommerce-Link (auf den Kontoseiten), sonst der aus der
+       Kopfleiste – mit Rückweg zur Kontoseite statt zur WordPress-Anmeldung */
+    var woo = document.querySelector('a[href*="customer-logout"][href*="_wpnonce"]');
+    var kopf = document.querySelector('#header a[href*="action=logout"]');
+    var aus = woo ? woo.href : kopf ? kopf.href + '&redirect_to=' + encodeURIComponent(location.origin + '/my-account/') : '/my-account/customer-logout/';
+    var hier = location.pathname.replace(/\/+$/, '/');
+
+    function link(href, text, cls) {
+      var a = document.createElement('a');
+      a.href = href;
+      a.textContent = text;
+      if (cls) a.className = cls;
+      if (href.replace(/\/+$/, '/') === hier) a.setAttribute('aria-current', 'page');
+      return a;
+    }
+
+    var box = document.createElement('div');
+    box.className = 'fuku-mnav notranslate';
+
+    var nav = document.createElement('nav');
+    nav.className = 'fuku-mnav__links';
+    nav.setAttribute('aria-label', 'Navigation');
+    [['/', m[0]], ['/bestellen', m[1]], ['/reservieren', m[2]], ['/kontakt', m[3]]].forEach(function (l) {
+      nav.appendChild(link(l[0], l[1]));
+    });
+    box.appendChild(nav);
+
+    var konto = document.createElement('div');
+    konto.className = 'fuku-mnav__konto';
+    var h = document.createElement('p');
+    h.className = 'fuku-mnav__label';
+    h.textContent = m[5];
+    konto.appendChild(h);
+    if (drin) {
+      konto.appendChild(link('/my-account/orders/', m[6]));
+      konto.appendChild(link('/my-account/edit-account/', m[7]));
+      konto.appendChild(link('/my-account/edit-address/', m[8]));
+      konto.appendChild(link(aus, m[9], 'fuku-mnav__aus'));
+    } else {
+      konto.appendChild(link('/my-account/', m[10]));
+    }
+    box.appendChild(konto);
+
+    var fuss = document.createElement('div');
+    fuss.className = 'fuku-mnav__foot';
+    var chips = document.createElement('div');
+    chips.className = 'fuku-mnav__lang';
+    SPRACHEN.forEach(function (s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = s[1];
+      b.setAttribute('aria-pressed', String(s[0] === lang));
+      b.addEventListener('click', function () { if (s[0] !== lang) spracheWechseln(s[0]); });
+      chips.appendChild(b);
+    });
+    fuss.appendChild(chips);
+    fuss.appendChild(link('/bestellen', m[4], 'fuku-mnav__cta'));
+    box.appendChild(fuss);
+
+    inner.appendChild(box);
+    document.getElementById('offcanvas').classList.add('fuku-mnav-an');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', handyMenu);
+  else handyMenu();
+
   fetch('/data/banner.json', { cache: 'no-cache' })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (b) {

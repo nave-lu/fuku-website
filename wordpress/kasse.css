@@ -1512,3 +1512,153 @@ body h3 {
     border: 0 !important;
   }
 }
+
+/* ---------- Handy-Menü: Einträge wie auf der Website, dazu „Mein Konto“ ----------
+   Die Einträge baut das Skript im Footer-Block (wordpress/footer.html);
+   das Blocksy-Menü tritt dann zurück. */
+#offcanvas.fuku-mnav-an .mobile-menu {
+  display: none !important;
+}
+
+#offcanvas.fuku-mnav-an .ct-panel-content-inner {
+  display: flex !important;
+  flex-direction: column;
+  min-height: 100%;
+  padding-top: 0 !important;
+}
+
+.fuku-mnav {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  width: 100%;
+  min-height: calc(100dvh - 68px);
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  text-align: left;
+}
+
+.fuku-mnav__links {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.fuku-mnav__links a {
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--fuku-line);
+  color: var(--fuku-ink) !important;
+  font-family: var(--fuku-display);
+  font-size: clamp(1.9rem, 1.3rem + 3vw, 2.6rem);
+  font-weight: 400;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.fuku-mnav__links a:hover,
+.fuku-mnav__links a[aria-current='page'] {
+  color: var(--fuku-brand) !important;
+}
+
+.fuku-mnav__konto {
+  display: flex;
+  flex-direction: column;
+  margin-top: 2rem;
+}
+
+.fuku-mnav__label {
+  margin: 0 0 0.25rem;
+  color: var(--fuku-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.fuku-mnav__konto a {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--fuku-line);
+  color: var(--fuku-ink) !important;
+  font-size: 1.05rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.fuku-mnav__konto a[aria-current='page'] {
+  color: var(--fuku-brand) !important;
+}
+
+.fuku-mnav__konto a.fuku-mnav__aus {
+  border-bottom: 0;
+  color: var(--fuku-brand-deep) !important;
+}
+
+.fuku-mnav__foot {
+  display: grid;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+/* Sprachwahl: vier gleich breite Felder (2 × 2) wie auf der Website */
+.fuku-mnav__lang {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.fuku-mnav__lang button {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  border: 1px solid var(--fuku-line-strong) !important;
+  border-radius: 999px !important;
+  background: #ffffff !important;
+  color: var(--fuku-ink-soft) !important;
+  font-family: var(--fuku-sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fuku-mnav__lang button[aria-pressed='true'] {
+  border-color: var(--fuku-ink) !important;
+  background: var(--fuku-ink) !important;
+  color: var(--fuku-paper) !important;
+}
+
+.fuku-mnav__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 1em 1.9em;
+  border-radius: 999px;
+  background: var(--fuku-brand);
+  color: #ffffff !important;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.fuku-mnav__cta:hover {
+  background: var(--fuku-brand-deep);
+}
+
+/* Anmelden / Registrieren: Easy Login rundet die Reiter nur aussen
+   (5 px); hier sitzt der weisse Reiter rundum sauber auf der Leiste. */
+.xoo-el-form-container ul.xoo-el-tabs li {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 999px !important;
+  line-height: 1.3 !important;
+}
+
+/* Knopf „Anmelden“ / „Registrieren“ genau unter den Feldern: Easy Login
+   gibt ihm rechts 20 px Rand, dadurch rutschte er am Handy 10 px nach links. */
+.xoo-el-form-container button.button.btn.xoo-el-action-btn {
+  width: 100% !important;
+  margin: 8px 0 !important;
+}
