@@ -555,6 +555,7 @@ direkt über die Adresse öffnen:
 | --- | --- | --- |
 | 2 Sichern | Sites web → fuku.lu **Gérer le site** → Fichiers → **Sauvegardes** → „Sauvegardes manuelles“ | `hpanel.hostinger.com/websites/fuku.lu/files/backups` |
 | 3, 4 Dateien | Fichiers → **Gestionnaire de fichiers** → **Accéder aux fichiers de fuku.lu** (öffnet den „File Browser“ in neuem Tab) | `hpanel.hostinger.com/websites/fuku.lu/files/file-manager` |
+| 5 WordPress-Cache leeren | WordPress → **Aperçu** → Abschnitt „Vider le cache“ → **Vider le cache** (ohne Anmeldung im WP-Admin) | `hpanel.hostinger.com/websites/fuku.lu/wordpress/dashboard` |
 | 5 CDN leeren | Performances → **CDN** → Zeile fuku.lu → **Vider le cache** | `hpanel.hostinger.com/websites/fuku.lu/performance/cdn` |
 | 6 Cronjob | Avancé → **Tâches Cron** → Typ **PHP** → „Commande à exécuter“ → **Enregistrer** | `hpanel.hostinger.com/websites/fuku.lu/advanced/cron-jobs` |
 
@@ -593,6 +594,12 @@ oder eine PHP-Datei nicht stimmt. Nur weitermachen, wenn am Ende
    auf dem Mac als `htaccess-alt.txt` aufheben. Damit lässt sich jederzeit
    zurück (siehe „Zurück zum alten Stand“).
 
+Im **File Browser** (siehe Schritt 4, Variante „File Browser“) geht die
+Sicherung ohne Download: `.htaccess` anklicken → oben **Copy** → **COPY** →
+**Rename all files (create a copy)**. Die Kopie heisst dann `(1).htaccess`:
+anklicken → Stift (**Rename**) → `.htaccess-vor-fuku`. Der Punkt am Anfang
+ist wichtig, sonst kann jeder die Datei im Browser abrufen.
+
 Den Pfad oben im Dateimanager notieren. Er endet normalerweise auf
 `domains/fuku.lu/public_html`, bei älteren Konten direkt auf `public_html`.
 Er wird in Schritt 6 gebraucht.
@@ -622,6 +629,11 @@ bis die neuen Dateien da sind, und die Kasse funktioniert in jedem Moment.
    `# END Fuku` löschen, speichern, und den eingefügten Text mit
    `fuku-htaccess-block.txt` vergleichen (meist fehlt beim Kopieren ein
    Stück am Anfang oder Ende).
+
+Im **File Browser**: `.htaccess` doppelklicken, Block einfügen, oben rechts
+das Disketten-Symbol (Save). Vorsicht beim Suchen: Der Block selbst nennt
+„# BEGIN WordPress“ in einem Kommentar – eingefügt wird über der Zeile, die
+nur aus `# BEGIN WordPress` besteht.
 
 Fragt der neue Dateimanager „Keep server version / Replace server version“,
 hat LiteSpeed die Datei in der Zwischenzeit selbst geändert: **Keep server
@@ -687,9 +699,18 @@ noch die alte, darum gleich weiter mit Schritt 5.
 
 ### 5. Zwischenspeicher leeren
 
+Wichtig, nicht überspringen: LiteSpeed merkt sich auch die Antwort „Seite
+nicht gefunden“ für Adressen, die vor dem Hochladen schon einmal aufgerufen
+wurden. Bei der Generalprobe auf testss.store zeigte
+`/menu-abgleich.php` deshalb weiter eine WordPress-404-Seite, bis der Cache
+geleert war.
+
 In dieser Reihenfolge:
 
-1. **WP-Admin** (`https://fuku.lu/wp-admin/`): oben in der schwarzen Leiste
+1. **hPanel** → **WordPress → Aperçu** → **Vider le cache** (englisch:
+   *WordPress → Overview → Clear cache*). Das leert den LiteSpeed-Cache,
+   ohne dass man sich im WP-Admin anmelden muss. Oder im
+   **WP-Admin** (`https://fuku.lu/wp-admin/`): oben in der schwarzen Leiste
    mit der Maus auf das **LiteSpeed-Symbol** → **Alle Seiten-Caches leeren**
    (in „Deutsch (Sie)“: **Alles beseitigen**; englisch: *Purge All*).
    Alternativ linkes Menü **LiteSpeed Cache → Toolbox** → Tab
