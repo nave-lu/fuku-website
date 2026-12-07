@@ -97,6 +97,28 @@
   </div>
 </div>
 
+<!-- Schnellere Klicks (Chrome, Edge): Seiten der Website werden schon beim
+     Darüberfahren vorgeladen, Warenkorb, Kasse und Konto vorab geholt.
+     Andere Browser ignorieren das. Abmelden ist bewusst nicht dabei. -->
+<script type="speculationrules">
+{
+  "prerender": [
+    {
+      "source": "document",
+      "where": { "href_matches": ["/", "/bestellen", "/bestellen#*", "/reservieren", "/kontakt", "/impressum", "/datenschutz", "/cookies"] },
+      "eagerness": "moderate"
+    }
+  ],
+  "prefetch": [
+    {
+      "source": "document",
+      "where": { "href_matches": ["/cart/", "/checkout/", "/my-account/"] },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
+
 <script>
 /* Jahreszahl und Hinweis-Band (Betriebsferien …) wie auf der Website.
    Der Text kommt aus /data/banner.json (WordPress-Seite „banner“).

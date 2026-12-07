@@ -118,52 +118,347 @@ body h3 {
   display: none !important;
 }
 
-/* Beim Scrollen (Sticky) die Farben behalten: Knopf rot, Symbole dunkel */
-#header .ct-button,
-#header [data-sticky] .ct-button {
+/* ---------- Kopfleiste wie auf der Website ----------
+   Höhe 68 px, Menü klein und ruhig mit rotem Strich beim Darüberfahren,
+   Warenkorb und Konto als runde Symbolknöpfe, roter Bestellknopf. */
+#header [data-row='bottom'] {
+  --height: 68px !important;
+  background: rgba(251, 248, 244, 0.86) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  backdrop-filter: saturate(180%) blur(14px);
+}
+
+#header [data-row='bottom'] [data-column='end'] [data-items] {
+  gap: 0.35rem;
+}
+
+/* Blocksy setzt ungleiche Abstände zwischen Warenkorb, Konto und Knopf */
+#header [data-row='bottom'] [data-column='end'] [data-items] > .ct-header-cart,
+#header [data-row='bottom'] [data-column='end'] [data-items] > .ct-header-account {
+  margin: 0 !important;
+}
+
+#header [data-row='bottom'] [data-column='end'] [data-items] > .ct-header-cta {
+  margin: 0 0 0 0.5rem !important;
+}
+
+/* „Home page“ braucht es oben nicht: das Logo führt zur Startseite,
+   wie auf der Website. Im Handy-Menü bleibt der Eintrag. */
+#header [data-device='desktop'] .menu > li:first-child {
+  display: none;
+}
+
+#header [data-device='desktop'] .menu {
+  gap: clamp(0.25rem, 1.4vw, 1.5rem);
+  margin-right: clamp(0.5rem, 1.5vw, 1.25rem);
+}
+
+#header .menu > li > a,
+#header .ct-menu-link {
+  --menu-item-padding: 0;
+  position: relative;
+  height: auto !important;
+  padding: 0.5rem 0.15rem !important;
+  color: var(--fuku-ink-soft) !important;
+  font-family: var(--fuku-sans);
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  transition: color 0.18s;
+}
+
+#header [data-device='desktop'] .menu > li > a::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0.1rem;
+  left: 0;
+  height: 1.5px;
+  background: var(--fuku-brand);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.25, 1);
+}
+
+#header .menu > li > a:hover,
+#header .current-menu-item > a {
+  color: var(--fuku-ink) !important;
+}
+
+#header [data-device='desktop'] .menu > li > a:hover::after,
+#header [data-device='desktop'] .current-menu-item > a::after {
+  transform: scaleX(1);
+}
+
+#header .current-menu-item > a {
+  font-weight: 600 !important;
+}
+
+/* Warenkorb und Konto: runde Knöpfe mit den Strich-Symbolen der Website */
+#header .ct-cart-item,
+#header .ct-account-item,
+#header .ct-header-trigger {
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  color: var(--fuku-ink-soft) !important;
+  transition: background-color 0.18s, color 0.18s;
+}
+
+#header .ct-cart-item:hover,
+#header .ct-account-item:hover,
+#header .ct-header-trigger:hover {
+  background: var(--fuku-paper-warm);
+  color: var(--fuku-ink) !important;
+}
+
+#header .ct-cart-item .ct-icon-container {
+  position: static;
+}
+
+#header .ct-cart-item svg,
+#header .ct-account-item .ct-media-container,
+#header .ct-header-trigger svg {
+  display: none !important;
+}
+
+#header .ct-cart-item::before,
+#header .ct-account-item::before,
+#header .ct-header-trigger::before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: currentColor;
+  -webkit-mask: var(--fuku-icon) center / contain no-repeat;
+  mask: var(--fuku-icon) center / contain no-repeat;
+}
+
+#header .ct-cart-item {
+  --fuku-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z'/%3E%3Cline x1='3' y1='6' x2='21' y2='6'/%3E%3Cpath d='M16 10a4 4 0 0 1-8 0'/%3E%3C/svg%3E");
+}
+
+#header .ct-account-item {
+  --fuku-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E");
+}
+
+#header .ct-header-trigger {
+  --fuku-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'%3E%3Cline x1='3' y1='7' x2='21' y2='7'/%3E%3Cline x1='3' y1='12' x2='21' y2='12'/%3E%3Cline x1='3' y1='17' x2='21' y2='17'/%3E%3C/svg%3E");
+}
+
+/* Konto: Beschriftung nur für Screenreader, sichtbar bleibt das Symbol */
+#header .ct-account-item .ct-label {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Zahl am Warenkorb: kleiner roter Punkt oben rechts */
+#header .ct-cart-item .ct-dynamic-count-cart {
+  position: absolute;
+  top: 3px;
+  right: 1px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: 2px solid var(--fuku-paper);
+  border-radius: 999px;
   background: var(--fuku-brand) !important;
   color: #ffffff !important;
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+  transform: none;
+}
+
+#header .ct-cart-item .ct-dynamic-count-cart[data-count='0'] {
+  display: none;
+}
+
+/* Bestellknopf wie „Jetzt bestellen“ auf der Website */
+#header .ct-button,
+#header [data-sticky] .ct-button {
+  min-height: 44px;
+  padding: 0 1.35em !important;
+  border-radius: 999px !important;
+  background: var(--fuku-brand) !important;
+  box-shadow: 0 1px 2px rgba(174, 47, 28, 0.2);
+  color: #ffffff !important;
+  font-size: 0.875rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+  transition: transform 0.18s, background-color 0.18s, box-shadow 0.18s;
 }
 
 #header .ct-button:hover,
 #header [data-sticky] .ct-button:hover {
   background: var(--fuku-brand-deep) !important;
+  box-shadow: 0 6px 16px -6px rgba(174, 47, 28, 0.45);
+  transform: translateY(-1px);
 }
 
-#header .ct-cart-item,
-#header .ct-account-item,
-#header [data-sticky] .ct-cart-item,
-#header [data-sticky] .ct-account-item,
-#header [data-sticky] .ct-menu-link {
+/* Aufklapp-Warenkorb und Konto-Menü: helle Karte statt dunkler Kasten */
+#header .ct-cart-content {
+  width: 350px !important;
+}
+
+#header .ct-cart-content,
+#header .ct-header-account-dropdown {
+  --theme-text-color: var(--fuku-ink-soft);
+  padding: 1rem !important;
+  border: 1px solid var(--fuku-line);
+  border-radius: 18px !important;
+  background: #ffffff !important;
+  box-shadow: 0 28px 60px -24px rgba(23, 17, 14, 0.32), 0 4px 14px rgba(23, 17, 14, 0.06) !important;
+  color: var(--fuku-ink-soft) !important;
+  font-family: var(--fuku-sans);
+}
+
+#header .ct-cart-content .mini_cart_item {
+  padding-bottom: 0.85rem !important;
+  border-bottom: 1px solid var(--fuku-line) !important;
+}
+
+#header .ct-cart-content .ct-media-container {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+#header .ct-cart-content .product-title {
+  color: var(--fuku-ink) !important;
+  font-weight: 600;
+}
+
+#header .ct-cart-content .product-title:hover {
+  color: var(--fuku-brand) !important;
+}
+
+#header .ct-cart-content .quantity,
+#header .ct-cart-content .remove {
+  color: var(--fuku-muted) !important;
+}
+
+#header .ct-cart-content .remove:hover {
+  color: var(--fuku-brand) !important;
+}
+
+#header .ct-cart-content .total {
+  margin: 0.85rem 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  color: var(--fuku-ink) !important;
+  font-size: 0.9rem;
+  text-transform: none !important;
+}
+
+#header .ct-cart-content .total strong {
+  font-weight: 600;
+  text-transform: none;
+}
+
+#header .ct-cart-content .buttons {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 !important;
+}
+
+#header .ct-cart-content .buttons .button {
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 1em !important;
+  border-radius: 999px !important;
+  font-size: 0.85rem !important;
+  white-space: nowrap;
+  font-weight: 600 !important;
+  letter-spacing: 0.01em;
+  text-transform: none !important;
+}
+
+#header .ct-cart-content .buttons .button:not(.checkout) {
+  border: 1px solid var(--fuku-line-strong) !important;
+  background: #ffffff !important;
   color: var(--fuku-ink) !important;
 }
 
-#header .ct-cart-item svg,
-#header .ct-account-item svg,
-#header .ct-toggle svg {
-  fill: var(--fuku-ink) !important;
+#header .ct-cart-content .buttons .button:not(.checkout):hover {
+  border-color: var(--fuku-ink) !important;
 }
 
-#header .ct-cart-item .ct-dynamic-count-cart {
+#header .ct-cart-content .buttons .checkout {
   background: var(--fuku-brand) !important;
   color: #ffffff !important;
 }
 
-#header .menu > li > a,
-#header .ct-menu-link {
-  font-family: var(--fuku-sans);
-  font-weight: 500;
-  color: var(--fuku-ink);
+#header .ct-cart-content .buttons .checkout:hover {
+  background: var(--fuku-brand-deep) !important;
 }
 
-#header .menu > li > a:hover,
-#header .current-menu-item > a {
-  color: var(--fuku-brand);
+#header .ct-header-account-dropdown a,
+#header .ct-header-account-dropdown .ct-menu-link {
+  color: var(--fuku-ink-soft) !important;
 }
 
-#header .ct-button,
-#header [data-id='button'] a {
-  border-radius: 999px;
+/* ---------- Handy-Menü wie auf der Website ---------- */
+#offcanvas .ct-panel-inner,
+#offcanvas .ct-panel-content {
+  background: var(--fuku-paper) !important;
+}
+
+#offcanvas .ct-toggle-close {
+  color: var(--fuku-ink) !important;
+}
+
+#offcanvas .mobile-menu .ct-menu-link {
+  padding: 0.35rem 0 !important;
+  border-bottom: 1px solid var(--fuku-line);
+  color: var(--fuku-ink) !important;
+  font-family: var(--fuku-display) !important;
+  font-size: clamp(1.9rem, 1.3rem + 3vw, 2.6rem) !important;
+  font-weight: 400 !important;
+  text-transform: none !important;
+}
+
+#offcanvas .mobile-menu .ct-menu-link:hover,
+#offcanvas .mobile-menu .current-menu-item > .ct-menu-link {
+  color: var(--fuku-brand) !important;
+}
+
+#offcanvas .ct-header-text,
+#offcanvas .ct-header-socials,
+#offcanvas .ct-panel-content .site-logo-container {
+  display: none !important;
+}
+
+/* Einträge links und oben beginnend, wie im Menü der Website */
+#offcanvas .ct-panel-content-inner {
+  justify-content: flex-start !important;
+  align-items: stretch !important;
+  padding-top: 0.5rem !important;
+}
+
+#offcanvas .mobile-menu,
+#offcanvas .mobile-menu ul {
+  width: 100%;
+  text-align: left !important;
+}
+
+#offcanvas .ct-panel-content {
+  justify-content: flex-start !important;
+}
+
+#offcanvas .mobile-menu .ct-menu-link {
+  justify-content: flex-start !important;
+  text-align: left !important;
 }
 
 /* Logo wie auf der Website: freigestelltes Bild (ohne weissen Kasten)

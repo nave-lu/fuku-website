@@ -216,6 +216,16 @@ mit dem Batch sind es etwa 1,5 Sekunden bis zur Weiterleitung.
 Ab da führt WooCommerce: Lieferung oder Abholung, Zeitfenster, Zahlung und
 Bestätigungsmail bleiben unverändert.
 
+**Ladezeit der Shop-Seiten:** Warenkorb, Kasse und Konto sind WordPress und
+brauchen auf Hostinger etwa 1 bis 1,8 Sekunden (rund 75 Dateien, viele
+Plugins). Die Seiten der Website laden in etwa 0,5 Sekunden. Der Footer-Block
+(`wordpress/footer.html`) lädt in Chrome und Edge die Seiten der Website schon
+beim Darüberfahren vor (Speculation Rules), Warenkorb, Kasse und Konto
+werden vorab geholt; dadurch wirken die Klicks fast sofort. Mehr Tempo
+bringt nur weniger WordPress: unbenutzte Plugins abschalten (Hustle,
+OptinMonster, Jetpack-Statistik, Stackable, Copy Protection), das
+entscheidet das Restaurant.
+
 **Warenkorb bleibt erhalten:** Nach der Übergabe wird der Warenkorb auf der
 Website nicht gelöscht, sondern nur markiert (`fuku:uebergeben`). Wer aus
 der Kasse über „Startseite“ oder „Speisekarte“ zurückkommt, findet seine
@@ -845,8 +855,12 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    (Restaurant-Guru-Abzeichen 2023/2024) über die drei Punkte → **Remove**
    entfernen; sie landen unter „Inactive widgets“ und lassen sich von dort
    zurückholen. Dann **+** → Block **Custom HTML** → den kompletten Inhalt von
-   `wordpress/footer.html` hineinkopieren → **Update**. Die Spalten 2 bis 4
-   und die Copyright-Zeile blendet `kasse.css` aus, sie bleiben unverändert.
+   `wordpress/footer.html` hineinkopieren → **Update**. Danach
+   **Appearance → Customize → Footer**: in der mittleren Zeile nur
+   „Widget Area 1“ stehen lassen (Widget Area 2 bis 4 herausziehen) und in
+   der unteren Zeile „Copyright“ entfernen → **Publish**. So lädt der Shop
+   die alten Guru-Skripte nicht mehr mit. Die Widgets selbst bleiben
+   erhalten.
    Achtung: Wird „Footer Widget Area 1“ ganz leer, setzt Blocksy von selbst
    ein Beispiel-Widget „Meet Tasty“ hinein. Dann dieses entfernen und den
    Custom-HTML-Block wieder hineinlegen.
@@ -855,8 +869,11 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
 7. **Weihnachts-Popup aus:** **Hustle → Pop-ups** → beim veröffentlichten
    Popup „Chrismas“ auf das Zahnrad → **Unpublish**. Den Hinweis übernimmt
    ab jetzt das rote Band (siehe „Hinweis-Banner“ oben).
-8. Logo ohne weissen Kasten und die Zahlungsarten als Karten kommen allein
-   aus `kasse.css`, dafür ist nichts weiter einzustellen.
+8. Kopfleiste wie auf der Website (Schrift, roter Strich, Einkaufstasche,
+   Konto-Symbol, heller Aufklapp-Warenkorb, Handy-Menü), Logo ohne weissen
+   Kasten und die Zahlungsarten als Karten kommen allein aus `kasse.css`.
+   „Home page“ ist oben am Desktop ausgeblendet, weil das Logo zur
+   Startseite führt; im Handy-Menü bleibt der Eintrag.
 9. **LiteSpeed Cache → Toolbox → Purge All**, sonst sehen Besucher noch die
    alten Seiten.
 10. Danach auf `https://fuku.lu/bestellen` die Sprache wählen, ein Gericht
@@ -864,6 +881,7 @@ an, ohne Passwort. Der WP-Admin ist auf Englisch.
    müssen in dieser Sprache erscheinen.
 
 Rückgängig: den eingefügten Block unter „Additional CSS“ wieder löschen,
+im Footer-Builder Widget Area 2 bis 4 und Copyright wieder einsetzen,
 den Custom-HTML-Block im Footer entfernen und die beiden Guru-Blöcke aus
 „Inactive widgets“ zurück in „Footer Widget Area 1“ ziehen, das Popup in
 Hustle wieder veröffentlichen, im Header die Elemente wieder wie vorher anordnen (oben Suche, Mitte Logo,
